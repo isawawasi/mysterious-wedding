@@ -379,3 +379,31 @@ button.mini.on { background: var(--ink); color: #fbefd6; border-color: var(--gol
 .coach { font-weight: normal; font-size: 18px; }
 .pdf-link { display: inline-block; margin-left: 8px; padding: 9px 16px; border-radius: 999px; border: 1px solid var(--line); color: var(--ink); text-decoration: none; background: var(--paper); }
 .pdf-link:hover { border-color: var(--gold); background: #fffaf0; }
+
+/* ---- readability pass: header in two compact rows, stage boxes hold their text, bigger board text ---- */
+.topbar { gap: 8px 22px; padding: 8px 24px; }
+.brand { margin-right: 0; }
+.top-buttons { order: 2; margin-left: auto; display: flex; flex-wrap: wrap; gap: 6px; }
+.top-buttons button { padding: 6px 14px; }
+.tracks { order: 3; flex-basis: 100%; gap: 22px; align-items: flex-start; }
+.track-cells { align-items: stretch; }
+.tc { height: auto; min-height: 34px; padding: 3px 8px; line-height: 1.2; }
+.tc.stage { display: flex; flex-direction: column; justify-content: center; align-items: center; font-size: 15px; padding: 3px 10px; }
+.tc.stage b { margin: 0 4px 0 0; }
+.tc-tag { margin-top: 3px; font-family: var(--body, inherit); }
+#scandalTrack .tc, #roundTrack .tc:not(.stage) { min-width: 38px; }
+.happy-count { height: 38px; font-size: 22px; }
+/* board: leave room for the shorter header */
+.board.has-art { max-width: min(980px, calc((100vh - 40px) * 1400 / 1463)); }
+.seat-num { min-width: 26px; height: 26px; font-size: 15px; top: 4px; left: 4px; }
+.board.has-art .g-name { font-size: 12.5cqw; }
+.board.has-art .chip { font-size: 9.2cqw; white-space: normal; line-height: 1.2; padding: .5cqw 3cqw; }
+.board.has-art .tab { font-size: 9.6cqw; min-height: 14cqw; }
+.board.has-art .g-title .g-num { font-size: 11cqw; }
+.obj-label { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); white-space: nowrap; font-family: var(--title-font); font-size: clamp(13px, 1.25vw, 18px); color: #3a2a1c; background: rgba(248, 239, 219, .95); border: 1.5px solid var(--gold); border-radius: 999px; padding: 2px 12px; box-shadow: 0 2px 6px rgba(0,0,0,.25); pointer-events: none; }
+.board.has-art .g-art { flex: 0 0 27%; }
+.board.has-art .g-name { font-size: 12cqw; line-height: 1.1; }
+.board.has-art .chip { font-size: 8.8cqw; }
+/* object label: sits exactly on the small name plate printed in the board art and replaces it */
+.obj-label { left: 3%; right: 3%; bottom: 2%; height: 14%; transform: none; display: flex; align-items: center; justify-content: center; border-radius: 6px; padding: 0 4px; background: #f6ecd3; border: 1.5px solid #b8902b; font-size: clamp(14px, 1.35vw, 20px); line-height: 1.05; text-align: center; white-space: normal; }
+@media (max-width: 1100px) { .topbar { position: static; } }

@@ -4,7 +4,7 @@
 // =============================================================
 
 // ---------- i18n ----------
-let LANG = "zh";
+let LANG = "en"; // default language (the 中文 button switches)
 const T = {
   title: { zh: "神秘婚礼 Mysterious Wedding", en: "Mysterious Wedding" },
   subtitle: { zh: "你是公主的闺蜜兼婚礼策划 · 别让婚礼变成外交事件", en: "You are the princess's best friend and wedding planner. Keep the peace." },
@@ -754,7 +754,7 @@ function render() {
     if (lay.obj) {
       cls.push("obj");
       b += `<div class="${cls.join(" ")}" data-cell="${i}">
-        ${boardArt ? "" : `<div class="obj-name">${L(OBJECTS[lay.obj])}</div><div class="obj-sub">${t("object")}</div>`}</div>`;
+        ${boardArt ? `<div class="obj-label">${L(OBJECTS[lay.obj])}</div>` : `<div class="obj-name">${L(OBJECTS[lay.obj])}</div><div class="obj-sub">${t("object")}</div>`}</div>`;
       return;
     }
     const id = st.cells[i];
