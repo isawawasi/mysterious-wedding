@@ -1,0 +1,11 @@
+/* Embedded fonts (all SIL Open Font License, from github.com/google/fonts; subset to the characters the game uses).
+   "MW Display" = IM Fell English (Latin) + ZCOOL XiaoWei (Chinese) — titles
+   "MW Body"    = EB Garamond (Latin) + Noto Serif SC (Chinese) — everything else */
+@font-face { font-family: "MW Display"; src: url(IMFellEnglish.woff2) format("woff2"); font-style: normal; font-display: swap; unicode-range: U+0000-002F, U+003A-02FF, U+2000-206F, U+2190-21FF, U+20AC; }
+@font-face { font-family: "MW Display"; src: url(IMFellEnglish-Italic.woff2) format("woff2"); font-style: italic; font-display: swap; unicode-range: U+0000-002F, U+003A-02FF, U+2000-206F, U+2190-21FF, U+20AC; }
+@font-face { font-family: "MW Display"; src: url(ZCOOLXiaoWei.woff2) format("woff2"); font-display: swap; unicode-range: U+2E80-9FFF, U+3000-303F, U+FF00-FFEF; }
+@font-face { font-family: "MW Body"; src: url(EBGaramond.woff2) format("woff2"); font-weight: 400 800; font-style: normal; font-display: swap; unicode-range: U+0000-02FF, U+2000-206F, U+2190-21FF, U+2460-2473, U+20AC; }
+@font-face { font-family: "MW Body"; src: url(EBGaramond-Italic.woff2) format("woff2"); font-weight: 400 800; font-style: italic; font-display: swap; unicode-range: U+0000-02FF, U+2000-206F, U+2190-21FF, U+20AC; }
+@font-face { font-family: "MW Body"; src: url(NotoSerifSC.woff2) format("woff2"); font-weight: 200 900; font-display: swap; unicode-range: U+2E80-9FFF, U+3000-303F, U+FF00-FFEF; }
+/* IM Fell only has small old-style figures: titles take their digits from EB Garamond (lining) */
+@font-face { font-family: "MW Display"; src: url(EBGaramond.woff2) format("woff2"); font-weight: 400 800; font-display: swap; unicode-range: U+0030-0039; }

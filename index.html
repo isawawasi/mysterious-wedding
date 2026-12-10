@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mysterious Wedding</title>
+<meta name="claude:search" content="A solo seating-and-deduction board game set at a royal wedding between the Cat Kingdom and the Dog Kingdom. Seat 11 quirky guests on a 4×4 venue board, reveal their hidden likes and dislikes one stage at a time, and swap seats to keep scandals below three. Medieval illuminated-manuscript art on parchment; bilingual Chinese and English.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="notices" class="notices"></div>
+<div id="bg"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <div id="logo"></div>
+    <div>
+      <h1 data-t="title">Mysterious Wedding</h1>
+      <div class="sub" data-t="subtitle"></div>
+    </div>
+  </div>
+
+  <div class="tracks">
+    <div class="track">
+      <div class="track-label" data-t="roundTrack"></div>
+      <div id="roundTrack" class="track-cells"></div>
+    </div>
+    <div class="track">
+      <div class="track-label" data-t="scandalTrack"></div>
+      <div id="scandalTrack" class="track-cells"></div>
+    </div>
+    <div class="track happy-box">
+      <div class="track-label" data-t="happyTokens"></div>
+      <div id="happyCount" class="happy-count">0</div>
+    </div>
+  </div>
+
+  <div class="top-buttons">
+    <button id="btnLang" class="ghost">EN</button>
+    <button id="btnStory" class="ghost" data-t="b_story"></button>
+    <button id="btnHow" class="ghost" data-t="howto"></button>
+    <button id="btnRules" class="ghost" data-t="rules"></button>
+    <button id="btnSpeed" class="ghost"></button>
+    <button id="btnRestart" class="ghost" data-t="restart"></button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="board-area">
+    <div id="board" class="board"></div>
+    <div id="trayWrap" class="tray-wrap">
+      <div class="tray-title" data-t="trayTitle"></div>
+      <div id="tray" class="tray"></div>
+    </div>
+  </section>
+
+  <aside class="side">
+    <div class="panel phase-panel">
+      <div id="phaseTitle" class="phase-title"></div>
+      <div id="phaseText" class="phase-text"></div>
+      <div id="actions" class="actions"></div>
+    </div>
+    <div class="panel detail-panel">
+      <div id="detail"></div>
+    </div>
+    <div class="panel log-panel">
+      <div class="panel-title" data-t="log"></div>
+      <ol id="log" class="log"></ol>
+    </div>
+  </aside>
+</main>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-box">
+    <button id="modalClose" class="modal-close" aria-label="close">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="game.js"></script>
+</body>
+</html>

@@ -1,0 +1,6 @@
+All fonts in this folder are licensed under the SIL Open Font License 1.1 (https://openfontlicense.org)
+and were downloaded from https://github.com/google/fonts, then subset to the characters this game uses.
+- IM Fell English — Igino Marini
+- EB Garamond — Georg Duffner, Octavio Pardo
+- ZCOOL XiaoWei — ZCOOL (站酷)
+- Noto Serif SC — Google / Adobe
