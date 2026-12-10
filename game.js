@@ -714,7 +714,7 @@ function guestHTML(id, extraCls = "") {
     ${art ? `<div class="g-art"></div>` : `<div class="g-band"><span class="g-num">${g.id}</span>${emblem(g.k)}</div>${imgOr("guest_" + g.id, L(g.name), "portrait")}`}
     <div class="g-text">
       ${art ? `<div class="g-title"><span class="g-num">${g.id}</span>${emblem(g.k)}</div>` : ""}
-      <div class="g-name">${L(g.name)}</div>
+      <div class="g-name ${L(g.name).replace(/^The /, "").length > 16 ? "long" : ""}">${L(g.name).replace(/^The /, "")}</div>
       <div class="g-quirks">${g.quirks.map((q) => `<span class="chip">${L(QUIRKS[q])}</span>`).join("")}</div>
     </div>
     ${dots}
@@ -846,6 +846,9 @@ function renderPhase() {
       ${st.report.map((e) => `<div class="report-i n-${e.kind}">${e.text.replace(/</g, "&lt;")}</div>`).join("")}</div>`;
   }
   const c = coachText();
+  // compact status: stays visible in the sticky side panel when the header has scrolled away
+  const stg = st.round >= 1 && st.round <= CONFIG.rounds ? `${Z() ? "环节" : "Stage"} ${st.round}/${CONFIG.rounds}` : (st.phase === "setup" ? (Z() ? "准备" : "Setup") : "");
+  $("#miniStatus").innerHTML = `${stg ? `<span>${stg}</span>` : ""}<span class="ms-scandal ${st.scandals ? "hot" : ""}">💥 ${Z() ? "风波" : "Scandals"} ${st.scandals}/${CONFIG.scandalLimit}</span><span class="ms-happy">☺ ${Z() ? "开心" : "Happy"} ${st.happy}</span>`;
   $("#phaseTitle").textContent = title;
   $("#phaseText").innerHTML = (c ? `<div class="coach">${c}</div>` : "") + text;
   $("#actions").innerHTML = acts;
