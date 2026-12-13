@@ -823,7 +823,7 @@ function render() {
       if (st.phase !== "setup") {
         let pips = "";
         for (let k = 0; k < CONFIG.unhappyLimit; k++) pips += `<i class="pip ${k < gs.unhappy ? "on" : ""}"></i>`;
-        const fc = pick >= 0 && swapCosts() ? `<b class="fc">${pick === 0 ? "A" : "B"} +1</b>` : pick >= 0 ? `<b class="fc free">${pick === 0 ? "A" : "B"}</b>` : "";
+        const fc = pick >= 0 && swapCosts() ? `<b class="fc">${pick === 0 ? "A" : "B"}<br>+1</b>` : pick >= 0 ? `<b class="fc free">${pick === 0 ? "A" : "B"}</b>` : "";
         marks = `<div class="cell-marks" aria-label="${t("unhappy")} ${gs.unhappy}/${CONFIG.unhappyLimit}"><span class="pips">${pips}</span>${fc}</div>`;
       }
     } else inner += `<div class="empty-seat">${lay.seat}</div>`;

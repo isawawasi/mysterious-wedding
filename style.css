@@ -699,3 +699,24 @@ body.is-setup .mw-status, body.is-setup .mw-logbox { display: none; }
   .mw-right { padding-top: 8px; }
   .rp-now { font-size: 14.5px; }
 }
+
+/* ---- guest card sits exactly in the dashed card slot printed on every seat (x 63–297, y 15–350 of a 350×366 cell) ---- */
+.mw .board.has-art .cell .guest.has-art { left: 18.1%; right: auto; top: 4.2%; width: 66.7%; height: 91.5%; aspect-ratio: auto; }
+/* nothing on the card is cut off: names and quirk tags wrap inside the card */
+.mw .board.has-art .chip, .mw .tray .chip { white-space: normal; text-align: center; overflow-wrap: anywhere; }
+.mw .board.has-art .g-name.long, .mw .tray .g-name.long { white-space: normal; }
+.mw .board.has-art .g-text, .mw .tray .g-text { overflow: visible; }
+/* status column in the free strip left of the slot, under the seat number */
+.cell-marks { left: 2.5%; right: auto; top: 20%; bottom: auto; width: 13%; height: auto; flex-direction: column; justify-content: flex-start; align-items: center; gap: 2.5cqh; }
+.pips { flex-direction: column; padding: 1.4cqw 1.6cqw; gap: 1.4cqh; }
+.pip { width: 6.6cqw; height: 6.6cqw; }
+.fc { font-size: 5.6cqw; padding: 1.2cqw 1cqw; text-align: center; line-height: 1.1; }
+/* the portrait slot is taller than the old square cell, so the card text can be larger and still fit */
+.mw .board.has-art .g-art { flex: 0 0 34%; }
+.mw .board.has-art .g-name, .mw .board.has-art .g-name.long { font-size: 13.5cqw; line-height: 1.12; }
+.mw .board.has-art .chip { font-size: 10.5cqw; line-height: 1.25; padding: .5cqw 3cqw; }
+.mw .board.has-art .g-quirks { gap: 2cqw; }
+.mw .board.has-art .tab { font-size: 10cqw; min-height: 17cqw; padding: 2.5cqw 4cqw; }
+.mw .board.has-art .tab .sym { font-size: 13cqw; }
+.mw .board.has-art .g-title .g-num { font-size: 12cqw; }
+.mw .board.has-art .g-title .emblem { width: 12cqw; height: 12cqw; }
