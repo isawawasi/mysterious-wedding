@@ -75,6 +75,7 @@ const T = {
 
   // detail
   hoverHint: { zh: "把鼠标移到宾客上查看详情。高亮格子 = 邻座（上下左右）。", en: "Hover a guest to see details. Highlighted cells are neighbors (up/down/left/right)." },
+  touchHint: { zh: "长按宾客可看大图；选中的宾客会显示在这里。", en: "Press and hold a guest to see the large card; the selected guest shows here." },
 
   // log
   l_start: { zh: "秘密卡已发放：每位宾客 1 张，剩下 {n} 张未使用。", en: "Secrets dealt: 1 per guest, {n} unused." },
@@ -87,7 +88,7 @@ const T = {
   l_peek: { zh: "你打听到了 {g} 的秘密（花 1 点好感）。", en: "You gossiped about {g}'s secret (spent 1 Happy)." },
   l_peekFree: { zh: "致辞时你悄悄打听到了 {g} 的秘密（免费）。", en: "During the speeches you quietly learned {g}'s secret (free)." },
   l_swapFree: { zh: "换座：{a} 和 {b} 对调（入席时不加不高兴）。", en: "Swap: {a} and {b} trade seats (no Unhappy during Seating)." },
-  l_toast: { zh: "🥂 你为 {g} 敬了一杯（花 1 点好感），{g} 消了 1 个不高兴。", en: "🥂 You toast {g} (1 Happy): −1 Unhappy." },
+  l_toast: { zh: "你为 {g} 敬了一杯（花 1 点好感），{g} 消了 1 个不高兴。", en: "You toast {g} (1 Happy): −1 Unhappy." },
   l_farewell: { zh: "临别真心话：剩下 {n} 位宾客的秘密全部公开！", en: "Parting words: the last {n} secrets all come out!" },
   l_likeMet: { zh: "♥ {g} 的喜欢第一次被满足 → 你得到 1 点好感。", en: "♥ {g}'s like is met for the first time → you gain 1 Happy." },
   l_likeKept: { zh: "♥ {g} 的喜欢仍然被满足（只有第一次给好感，这次不加不高兴）。", en: "♥ {g}'s like is still met (Happy is only given the first time; no Unhappy)." },
@@ -199,6 +200,7 @@ function newGame(venueIdx, showStory = true) {
     hover: null,
     flash: {}, // cell -> class
     scandalLog: [], // every scandal's reason, listed on the end screen
+    scandalList: [], // same scandals as {id, kind} so the end screen can group them by guest
     report: [], // what happened this stage, with reasons (shown in the side panel)
     over: false,
   };
@@ -241,42 +243,42 @@ function tutPages() {
     { h: "你的任务", b: `<p>猫国公主要嫁给狗国王子，你负责给 <b>11 位宾客排座位</b>。</p>
       <p>每位宾客藏着一张秘密：<b>♥ 喜欢</b>某样东西，或 <b>✕ 讨厌</b>某样东西。一开始你只看得到是 ♥ 还是 ✕，具体内容会在婚礼中一张张翻开。</p>
       <div class="ex">${exCell("", gn("05"), ["like", "♥ ？"])}${exCell("", gn("01"), ["dislike", "✕ ？"])}</div>
-      <p class="big">🎯 走完 5 个环节，风波少于 ${SL} 次就赢</p>` },
+      <p class="big">✦ 走完 5 个环节，风波少于 ${SL} 次就赢</p>` },
     { h: "谁算邻座？", b: `<div class="ex">${grid("宾客")}</div>
       <p>只有<b>上下左右</b>算邻座，斜角不算。</p><p>棋盘上的<b>物件</b>（酒台、主桌、乐师台、两国国旗）也算邻座。</p>
       <p class="muted">玩的时候把鼠标移到宾客上，邻座会自动高亮。</p>` },
-    { h: "♥ 喜欢", b: `<div class="ex"><div class="ex-row">${exCell("obj", "乐师台")}${exCell("me", gn("06"), ["like", "♥ 喜欢：乐师台"])}</div><div class="ex-out good">挨着 → 你 +1 好感 ☺</div></div>
+    { h: "♥ 喜欢", b: `<div class="ex"><div class="ex-row">${exCell("obj", "乐师台")}${exCell("me", gn("06"), ["like", "♥ 喜欢：乐师台"])}</div><div class="ex-out good">挨着 → 你 +1 好感</div></div>
       <div class="ex"><div class="ex-row">${exCell("me", gn("06"), ["like", "♥ 喜欢：乐师台"])}${exCell("", gn("09"))}</div><div class="ex-out warn">没挨着 → 这位宾客 +1 不高兴 ●</div></div>
-      <p>好感只在<b>第一次</b>满足时给。不高兴攒满 <b>${U} 个 = 1 次风波 ⚡</b>，然后清零。</p>` },
-    { h: "✕ 讨厌", b: `<div class="ex"><div class="ex-row">${exCell("me", gn("05"), ["dislike", "✕ 讨厌：大嗓门的人"])}${exCell("", gn("01") + `<br><small>大嗓门</small>`)}</div><div class="ex-out bad">挨着 → ⚡ 风波！</div></div>
+      <p>好感只在<b>第一次</b>满足时给。不高兴攒满 <b>${U} 个 = 1 次风波</b>，然后清零。</p>` },
+    { h: "✕ 讨厌", b: `<div class="ex"><div class="ex-row">${exCell("me", gn("05"), ["dislike", "✕ 讨厌：大嗓门的人"])}${exCell("", gn("01") + `<br><small>大嗓门</small>`)}</div><div class="ex-out bad">挨着 → 风波！</div></div>
       <p>讨厌比喜欢危险：挨着就直接 <b>1 次风波</b>，而且<b>每次结算都会再来</b>，直到你把两位拆开。</p>
-      <p>👉 一张 ✕ 翻出来，先看它旁边坐的是谁。</p>` },
+      <p>一张 ✕ 翻出来，先看它旁边坐的是谁。</p>` },
     { h: "每个环节怎么玩", b: `<ol class="tut-steps">
         <li><span><b>翻牌</b>：点一位宾客，翻开这位宾客的秘密。</span></li>
         <li><span><b>结算</b>：自动进行。谁加了不高兴、为什么有风波，屏幕上方会弹出来。</span></li>
         <li><span><b>换座</b>：点两位宾客对调座位。<b>两位都 +1 不高兴 ●</b>，所以换座要想清楚。</span></li></ol>
-      <p>☺ 好感可以花掉：<b>打听</b>（偷看一张还没翻开的秘密），或在祝酒环节<b>敬酒</b>（消掉 1 个 ●）。</p>
+      <p>✦ 好感可以花掉：<b>打听</b>（偷看一张还没翻开的秘密），或在祝酒环节<b>敬酒</b>（消掉 1 个 ●）。</p>
       <p>每个环节翻几张、换几次不一样，开始时会告诉你。</p>
       <p class="big">不用背规则：右边黄框会一直告诉你现在该点什么。</p>` },
   ] : [
     { h: "Your job", b: `<p>The Cat Princess is marrying the Dog Prince, and you must <b>seat 11 guests</b>.</p>
       <p>Each guest hides one secret: they <b>♥ like</b> something or <b>✕ dislike</b> something. At first you only see ♥ or ✕; the details come out one by one during the wedding.</p>
       <div class="ex">${exCell("", gn("05"), ["like", "♥ ?"])}${exCell("", gn("01"), ["dislike", "✕ ?"])}</div>
-      <p class="big">🎯 Finish 5 stages with fewer than ${SL} Scandals</p>` },
+      <p class="big">✦ Finish 5 stages with fewer than ${SL} Scandals</p>` },
     { h: "Who is a neighbor?", b: `<div class="ex">${grid("Guest")}</div>
       <p>Only <b>up, down, left, right</b> count. Diagonals don't.</p><p><b>Objects</b> on the board (Bar, Head Table, Music Stand, the two flags) count as neighbors too.</p>
       <p class="muted">Hover a guest while playing and their neighbors light up.</p>` },
-    { h: "♥ Likes", b: `<div class="ex"><div class="ex-row">${exCell("obj", "Music Stand")}${exCell("me", gn("06"), ["like", "♥ Likes: Music Stand"])}</div><div class="ex-out good">Next to it → you +1 Happy ☺</div></div>
+    { h: "♥ Likes", b: `<div class="ex"><div class="ex-row">${exCell("obj", "Music Stand")}${exCell("me", gn("06"), ["like", "♥ Likes: Music Stand"])}</div><div class="ex-out good">Next to it → you +1 Happy</div></div>
       <div class="ex"><div class="ex-row">${exCell("me", gn("06"), ["like", "♥ Likes: Music Stand"])}${exCell("", gn("09"))}</div><div class="ex-out warn">Not next to it → guest +1 Unhappy ●</div></div>
-      <p>Happy is given only the <b>first</b> time. <b>${U} Unhappy = 1 Scandal ⚡</b>, then they reset.</p>` },
-    { h: "✕ Dislikes", b: `<div class="ex"><div class="ex-row">${exCell("me", gn("05"), ["dislike", "✕ Dislikes: Loud voice"])}${exCell("", gn("01") + `<br><small>Loud voice</small>`)}</div><div class="ex-out bad">Next to it → ⚡ Scandal!</div></div>
+      <p>Happy is given only the <b>first</b> time. <b>${U} Unhappy = 1 Scandal</b>, then they reset.</p>` },
+    { h: "✕ Dislikes", b: `<div class="ex"><div class="ex-row">${exCell("me", gn("05"), ["dislike", "✕ Dislikes: Loud voice"])}${exCell("", gn("01") + `<br><small>Loud voice</small>`)}</div><div class="ex-out bad">Next to it → Scandal!</div></div>
       <p>Dislikes are dangerous: being next to it is <b>1 Scandal</b> right away, and it <b>happens again every resolve</b> until you split them up.</p>
-      <p>👉 When a ✕ is revealed, check who sits next to it first.</p>` },
+      <p>When a ✕ is revealed, check who sits next to it first.</p>` },
     { h: "Each stage", b: `<ol class="tut-steps">
         <li><span><b>Reveal</b>: click a guest to flip their secret.</span></li>
         <li><span><b>Resolve</b>: automatic. Every Unhappy and Scandal pops up with its reason.</span></li>
         <li><span><b>Swap</b>: click two guests to trade seats. <b>Both get +1 Unhappy ●</b>, so choose carefully.</span></li></ol>
-      <p>☺ Spend Happy on <b>gossip</b> (peek at a hidden secret) or, in the Toasts stage, a <b>toast</b> (remove 1 ●).</p>
+      <p>✦ Spend Happy on <b>gossip</b> (peek at a hidden secret) or, in the Toasts stage, a <b>toast</b> (remove 1 ●).</p>
       <p>Each stage reveals and swaps a different number of times; it tells you when it starts.</p>
       <p class="big">No need to memorize: the yellow box on the right always says what to click next.</p>` },
   ];
@@ -298,19 +300,23 @@ function coachText() {
   const zh = Z();
   switch (st.phase) {
     case "setup":
-      if (seatedCount() >= GUESTS.length) return zh ? "11 位都坐好了 → 点「确认座位，开始婚礼」" : "All 11 seated → click “Confirm seats & begin”";
-      if (st.selected) return zh ? `现在点棋盘上的空座位，把 ${gName(st.selected)} 放下` : `Now click an empty seat for ${gName(st.selected)}`;
-      return zh ? "点下方一位宾客，再点棋盘上的空座位（或者先点「随机就座」）" : "Click a guest below, then an empty seat (or try “Random seating”)";
+      if (seatedCount() >= GUESTS.length) return zh ? `${GUESTS.length} 位都坐好了，确认座位就开始婚礼。` : `All ${GUESTS.length} seated. Confirm the seats to begin.`;
+      if (st.selected) return zh ? `点一个座位放下 ${gName(st.selected)}（点有人的座位会互换）。` : `Choose a seat for ${gName(st.selected)} (a taken seat swaps).`;
+      return zh ? "从宾客名册里选一位，再点棋盘上的空座位。" : "Pick a guest from the list, then an empty seat on the board.";
     case "opening": return zh ? "开场八卦：随机翻开一位宾客的秘密…" : "Opening gossip: one random secret comes out…";
     case "reveal":
       if (st.peekMode) return zh ? "点一位秘密还没翻开的宾客，偷看秘密（只有你知道，不生效）" : "Click a guest with a hidden secret to peek (only you see it)";
       return zh ? `点一位秘密还没翻开的宾客，翻开秘密${st.toReveal > 1 ? `（这个环节还要翻 ${st.toReveal} 张）` : ""}` : `Click a guest with a hidden secret to reveal it${st.toReveal > 1 ? ` (${st.toReveal} more this stage)` : ""}`;
-    case "resolve": return zh ? "自动结算中，看屏幕上方弹出的原因" : "Resolving automatically — watch the pop-ups for reasons";
-    case "swap":
-      if (st.swapPick.length === 0) return zh ? `点第一位要对调的宾客${swapCosts() ? "（两位都会 +1 不高兴）" : "（入席时免费）"}` : `Click the first guest to swap${swapCosts() ? " (both guests get +1 Unhappy)" : " (free during Seating)"}`;
-      if (st.swapPick.length === 1) return zh ? `再点要和 ${gName(st.swapPick[0])} 对调的宾客` : `Now click who ${gName(st.swapPick[0])} trades seats with`;
-      return zh ? "点下面的红色按钮确认对调（点别人可以改选）" : "Click the red button to confirm (click others to change)";
-    case "toast": return zh ? "想消不高兴：点身上有 ● 的宾客（花 1 点好感）；不想就点「进入下一环节」" : "To remove Unhappy, click a guest with ● (1 Happy); otherwise click “next stage”";
+    case "resolve": return zh ? "自动结算中，原因会列在下面，相关座位会亮框。" : "Resolving automatically. Reasons appear below; the seats involved are framed.";
+    case "swap": {
+      if (st.busy) return zh ? "交换中…" : "Swapping…";
+      const seat = (id) => LAYOUT[cellOf(id)].seat;
+      if (st.swapPick.length === 0) return zh ? `点第一位要对调的宾客${swapCosts() ? "（两位都会 +1 不高兴）" : "（入席时免费）"}。` : `Choose the first guest to swap${swapCosts() ? " (both guests get +1 Unhappy)" : " (free during Seating)"}.`;
+      if (st.swapPick.length === 1) return zh ? `再点要和 ${gName(st.swapPick[0])}（${seat(st.swapPick[0])} 号座）对调的宾客。` : `Now choose who ${gName(st.swapPick[0])} (seat ${seat(st.swapPick[0])}) trades seats with.`;
+      const [a, b] = st.swapPick;
+      return zh ? `确认对调 ${gName(a)}（${seat(a)} 号座）和 ${gName(b)}（${seat(b)} 号座）？点别的宾客可以改选。` : `Swap ${gName(a)} (seat ${seat(a)}) with ${gName(b)} (seat ${seat(b)})? Choose another guest to change.`;
+    }
+    case "toast": return st.happy > 0 ? (zh ? `点有不高兴的宾客敬一杯：花 1 点好感，去掉 1 个不高兴。` : `Choose an unhappy guest to toast: 1 Happy removes 1 Unhappy.`) : (zh ? "没有好感可花了，可以直接进入下一环节。" : "No Happy left to spend; you can move on.");
     case "final": return zh ? "最终结算中…" : "Final check…";
     case "end": return zh ? "点「再办一场婚礼」再来一局" : "Click “Plan another wedding” to play again";
   }
@@ -390,6 +396,7 @@ async function confirmSeats() {
 }
 
 function startRound(r) {
+  clearBroadcast(); // a new stage starts clean: no stale pop-ups or floating text
   st.round = r; st.phase = "reveal"; st.busy = false; st.peekMode = false; st.swapPick = [];
   st.toReveal = stageKey(r) ? STAGES[r - 1].reveals : 1; // how many secrets this stage reveals
   st.swapsLeft = stageKey(r) ? STAGES[r - 1].swaps : 1;   // how many swaps this stage requires
@@ -405,12 +412,13 @@ function stepsHTML(r, current) {
 }
 function openStageIntro(r) {
   const s = STAGES[r - 1];
+  // only what this stage changes up front; the full order of steps folds away
   openModal(`<div class="stage-intro">
-    <div class="si-num">${Z() ? `第 ${r} 环节` : `Stage ${r}`} / ${CONFIG.rounds}</div>
-    <h2>${L(s)} <span class="si-tag">${L(s.tag)}</span></h2>
-    <p class="si-rule">✦ ${L(s.rule)}</p>
-    <div class="si-h">${Z() ? "这个环节的操作顺序" : "What you do this stage"}</div>
-    ${stepsHTML(r, [])}
+    <div class="si-num">${Z() ? `第 ${ROMAN[r - 1]} 环节` : `Stage ${ROMAN[r - 1]}`} / ${ROMAN[CONFIG.rounds - 1]}</div>
+    <h2>${L(s)}</h2>
+    <p class="si-tag">${L(s.tag)}</p>
+    <p class="si-rule">${L(s.rule)}</p>
+    <details class="si-more"><summary>${Z() ? "这个环节的操作顺序" : "What you do this stage"}</summary>${stepsHTML(r, [])}</details>
     <button class="primary" onclick="closeModal()">${Z() ? "知道了，开始" : "Got it"}</button></div>`);
 }
 
@@ -446,7 +454,7 @@ function doPeek(id) {
   log(t(free ? "l_peekFree" : "l_peek", { g: gName(id) }), "muted");
   const sec = st.guests[id].secret;
   openModal(`<div class="peek">
-    <div class="peek-head">🤫 ${gName(id)}</div>
+    <div class="peek-head">${gName(id)}</div>
     ${secretCardHTML(sec, true)}
     <p class="muted">${LANG === "zh" ? "偷看不算翻开，这张牌不会生效。记住它吧。" : "Peeking is not revealing — it has no effect. Remember it."}</p>
   </div>`);
@@ -456,6 +464,8 @@ function doPeek(id) {
 async function finishSwap() {
   if (st.busy || st.swapPick.length !== 2) return;
   st.busy = true;
+  render(); // panel shows "Swapping…" while the cards move
+  await animateSwap(st.swapPick[0], st.swapPick[1]);
   {
     const [a, b] = st.swapPick;
     const ca = cellOf(a), cb = cellOf(b);
@@ -487,7 +497,7 @@ function doToast(id) {
   if (st.phase !== "toast" || st.happy < 1 || gs.unhappy < 1) return;
   st.happy--; gs.unhappy--; gs.why.pop();
   log(t("l_toast", { g: gName(id) }), "like");
-  floatText(cellOf(id), "🥂 −1 ●", "good");
+  floatText(cellOf(id), "−1 ●", "good");
   render();
 }
 
@@ -522,7 +532,7 @@ async function resolveAll() {
       if (!gs.paid) { // a like pays Happy only the first time it is met
         gs.paid = true; st.happy++;
         log(t("l_likeMet", { g: gName(id) }), "like");
-        floatText(cellOf(id), "+1 ☺", "good");
+        floatText(cellOf(id), Z() ? "+1 好感" : "+1 Happy", "good");
       } else log(t("l_likeKept", { g: gName(id) }), "muted");
       await pulse(cellOf(id), "good", m.map((x) => x.cell));
     } else {
@@ -539,6 +549,7 @@ async function resolveAll() {
     if (gs.unhappy >= CONFIG.unhappyLimit) {
       notice(Z() ? `⚡ 风波！${gName(id)} 的不高兴攒满 ${gs.unhappy} 个（原因：${whyList(gs)}），清空重来`
                  : `⚡ Scandal! ${gName(id)} reached ${gs.unhappy} Unhappy (from: ${whyList(gs)}); cleared`, "scandal");
+      st.scandalList.push({ id, kind: "unhappy" });
       gs.unhappy = 0; gs.why = [];
       if (await addScandal(cellOf(id))) return true;
       events++;
@@ -552,6 +563,7 @@ async function resolveAll() {
     if (m.length) {
       const w = m.map((x) => x.label).join(Z() ? "、" : ", ");
       notice(Z() ? `⚡ 风波！${gName(id)}「${secretText(gs.secret)}」，现在挨着 ${w}` : `⚡ Scandal! ${gName(id)} "${secretText(gs.secret)}" is sitting next to ${w}`, "scandal");
+      st.scandalList.push({ id, kind: "dislike" });
       if (await addScandal(cellOf(id), m.map((x) => x.cell))) return true;
       events++;
     }
@@ -564,7 +576,7 @@ async function resolveAll() {
 
 async function addScandal(cell, others = []) {
   st.scandals++;
-  floatText(cell, "⚡ " + (LANG === "zh" ? "风波" : "Scandal"), "bad");
+  floatText(cell, LANG === "zh" ? "风波" : "Scandal", "bad");
   render();
   await pulse(cell, "bad", others);
   if (st.scandals >= CONFIG.scandalLimit) { endGame(false); return true; }
@@ -574,19 +586,47 @@ async function addScandal(cell, others = []) {
 function endGame(win) {
   st.over = true; st.busy = true; st.phase = "end";
   render();
-  const slot = win ? "win" : "lose";
-  const art = IMG[slot] ? `<img class="end-pic" src="${IMG[slot]}" alt="">` : `<div class="end-emblems">${emblem("A")}${emblem("N")}${emblem("B")}</div>`;
+  const zh = Z();
+  // scandals grouped by guest and cause; the original lines fold away underneath
+  const by = {};
+  st.scandalList.forEach((x) => { (by[x.id] = by[x.id] || { unhappy: 0, dislike: 0 })[x.kind]++; });
+  const groups = Object.entries(by).map(([id, c]) => `<li><b>${gName(id)}</b><span>${[
+    c.unhappy ? (zh ? `不高兴攒满 ×${c.unhappy}` : `Unhappy filled up ×${c.unhappy}`) : "",
+    c.dislike ? (zh ? `挨着讨厌的人或物 ×${c.dislike}` : `Seated by a dislike ×${c.dislike}`) : "",
+  ].filter(Boolean).join(zh ? "；" : "; ")}</span></li>`).join("");
   openModal(`<div class="end ${win ? "win" : "lose"}">
-    ${art}
+    <div class="end-emblems">${emblem("A")}${emblem("B")}</div>
     <h2>${t(win ? "winT" : "loseT")}</h2>
     <p>${t(win ? "win" : "lose")}</p>
-    ${st.scandalLog.length ? `<div class="report end-report"><div class="report-h">${Z() ? "这场婚礼的风波" : "Scandals at this wedding"}</div>${st.scandalLog.map((x) => `<div class="report-i n-scandal">${x.replace(/</g, "&lt;")}</div>`).join("")}</div>` : ""}
-    <p class="muted">${t("endStats", { v: L(venue().name), s: st.scandals, lim: CONFIG.scandalLimit, h: st.happy, r: Math.max(st.round, 1) })}</p>
+    <dl class="end-stats">
+      <div><dt>${zh ? "场地" : "Venue"}</dt><dd>${L(venue().name)}</dd></div>
+      <div><dt>${zh ? "风波" : "Scandals"}</dt><dd>${st.scandals} / ${CONFIG.scandalLimit}</dd></div>
+      <div><dt>${zh ? "好感" : "Happy"}</dt><dd>${st.happy}</dd></div>
+      <div><dt>${zh ? "进行到" : "Reached"}</dt><dd>${st.round >= 1 ? `${zh ? "环节" : "Stage"} ${ROMAN[Math.min(st.round, CONFIG.rounds) - 1]}` : "—"}</dd></div>
+    </dl>
+    ${groups ? `<div class="end-report"><div class="report-h">${zh ? "这场婚礼的风波" : "Scandals at this wedding"}</div><ul class="end-groups">${groups}</ul>
+      <details><summary>${zh ? "查看原始记录" : "Original record"}</summary>${st.scandalLog.map((x) => `<div class="report-i n-scandal">${x.replace(/</g, "&lt;")}</div>`).join("")}</details></div>` : ""}
     <button class="primary" onclick="newGame()">${t("b_again")}</button>
-  </div>`, true);
+  </div>`);
 }
 
 // ---------- animation helpers ----------
+const reduceMotion = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const motionScale = () => (reduceMotion() ? 0 : CONFIG.resolveDelay / 1100); // follows the Speed setting
+function animateSwap(a, b) {
+  // the two cards slide into each other's seats (~300 ms at normal speed); purely visual
+  const ms = Math.round(300 * motionScale());
+  const ea = document.querySelector(`.cell [data-guest="${a}"]`), eb = document.querySelector(`.cell [data-guest="${b}"]`);
+  if (!ms || !ea || !eb) return Promise.resolve();
+  const ra = ea.getBoundingClientRect(), rb = eb.getBoundingClientRect();
+  [[ea, rb.left - ra.left, rb.top - ra.top], [eb, ra.left - rb.left, ra.top - rb.top]].forEach(([el, dx, dy]) => {
+    el.style.transition = `transform ${ms}ms ease-in-out`;
+    el.style.zIndex = 6;
+    el.style.transform = `translate(${dx}px, ${dy}px)`;
+  });
+  st.animating = true;
+  return sleep(ms).then(() => { st.animating = false; });
+}
 async function pulse(cell, cls, extra = []) {
   if (cell < 0) return;
   st.flash = { [cell]: cls };
@@ -610,7 +650,12 @@ function whyList(gs) {
   const name = { like: Z() ? "喜欢没满足" : "like not met", swap: Z() ? "换座" : "swapped seats" };
   return Object.entries(c).map(([k, v]) => `${name[k]} ×${v}`).join(Z() ? "、" : ", ");
 }
+const noEmoji = (s) => s.replace(/⚡\s?/g, "").replace(/⇄/g, "↔");
+function clearBroadcast() {
+  document.querySelectorAll(".floater, .notice").forEach((el) => el.remove());
+}
 function notice(text, kind) {
+  text = noEmoji(text);
   st.report.push({ text, kind });
   if (kind === "scandal") st.scandalLog.push(text);
   log(text, kind === "scandal" ? "bad" : "warn");
@@ -618,7 +663,8 @@ function notice(text, kind) {
   box.className = `notice n-${kind}`;
   box.textContent = text;
   box.onclick = () => box.remove();
-  $("#notices").appendChild(box);
+  $("#notices").prepend(box);
+  [...$("#notices").children].slice(3).forEach((el) => el.remove()); // the side panel keeps the latest three
   setTimeout(() => box.classList.add("gone"), CONFIG.noticeHold);
   setTimeout(() => box.remove(), CONFIG.noticeHold + 400);
 }
@@ -675,11 +721,12 @@ function onCellClick(cell) {
 function onTrayClick(id) {
   if (st.phase !== "setup") return;
   st.selected = st.selected === id ? null : id;
+  if (st.selected && NARROW.matches) toggleRoster(false); // narrow: the drawer folds away and the bar shows the name
   render();
 }
 function onTrayAreaClick(e) {
   // drop a seated selected guest back to the tray
-  if (st.phase !== "setup" || !st.selected || e.target.closest(".guest")) return;
+  if (st.phase !== "setup" || !st.selected || e.target.closest(".guest, .tray-slot, button")) return;
   const c = cellOf(st.selected);
   if (c >= 0) st.cells[c] = null;
   st.selected = null;
@@ -709,10 +756,10 @@ function emblem(k, cls = "emblem") {
   return src ? `<img class="${cls}" src="${src}" alt="${KINGDOMS[k].short}" title="${L(KINGDOMS[k])}">` : `<span class="g-shield">${KINGDOMS[k].short}</span>`;
 }
 
-function guestHTML(id, extraCls = "") {
+function guestHTML(id, extraCls = "", withDots = true) {
   const g = G[id], gs = st.guests[id];
   const art = IMG["guest_" + g.id];
-  const dots = gs.unhappy ? `<div class="unhappy" title="${t("unhappy")}">${"●".repeat(gs.unhappy)}</div>` : "";
+  const dots = withDots && gs.unhappy ? `<div class="unhappy" title="${t("unhappy")}">${"●".repeat(gs.unhappy)}</div>` : "";
   return `<div class="guest k${g.k} ${art ? "has-art" : ""} ${extraCls}" data-guest="${id}"${art ? ` style="--art:url('${art}')"` : ""}>
     ${art ? `<div class="g-art"></div>` : `<div class="g-band"><span class="g-num">${g.id}</span>${emblem(g.k)}</div>${imgOr("guest_" + g.id, L(g.name), "portrait")}`}
     <div class="g-text">
@@ -734,16 +781,9 @@ function render() {
   document.title = LANG === "zh" ? "神秘婚礼 Mysterious Wedding" : "Mysterious Wedding";
   $("#logo").innerHTML = IMG.logo ? `<img src="${IMG.logo}" alt="logo">` : `<div class="logo-ph">♥✕</div>`;
 
-  // tracks
-  let rt = "";
-  rt += `<div class="tc stage ${st.phase === "opening" ? "on" : ""} ${st.round >= 1 || st.phase === "end" ? "done" : ""}">${t("opening")}</div>`;
-  for (let r = 1; r <= CONFIG.rounds; r++) rt += `<div title="${CONFIG.stageRules ? L(STAGES[r - 1].rule) : ""}" class="tc stage ${st.round === r && !["end", "final"].includes(st.phase) ? "on" : ""} ${st.round > r || st.phase === "final" || (st.phase === "end" && st.round >= r) ? "done" : ""}"><b>${r}</b> ${stageName(r)}${CONFIG.stageRules ? `<small class="tc-tag">${L(STAGES[r - 1].tag)}</small>` : ""}</div>`;
-  rt += `<div class="tc stage end ${st.phase === "final" ? "on" : ""}">${t("end")}</div>`;
-  $("#roundTrack").innerHTML = rt;
-  let sc = "";
-  for (let i = 0; i <= CONFIG.scandalLimit; i++) sc += `<div class="tc ${i === CONFIG.scandalLimit ? "lose" : ""} ${st.scandals === i ? "on" : ""} ${st.scandals > i ? "done" : ""}">${i === CONFIG.scandalLimit ? "💥" : i}</div>`;
-  $("#scandalTrack").innerHTML = sc;
-  $("#happyCount").textContent = "☺ " + st.happy;
+  const focusKey = rememberFocus();
+  renderTop();
+  renderStatus();
 
   // board
   const hoverCell = st.hover ? cellOf(st.hover) : -1;
@@ -770,14 +810,25 @@ function render() {
     if (clickable && !st.busy) cls.push("clickable");
     if (st.phase === "setup" && st.selected && !id) cls.push("drop");
     let inner = `<div class="seat-num">${lay.seat}</div>`;
+    let marks = "";
     if (id) {
-      const g = [];
-      if (st.selected === id) g.push("selected");
-      if (st.swapPick[0] === id) g.push("picked", swapCosts() ? "picked-mover" : "picked-free");
-      else if (st.swapPick[1] === id) g.push("picked", swapCosts() ? "picked-mover" : "picked-free");
-      inner += guestHTML(id, g.join(" "));
+      const gs = st.guests[id];
+      if (st.selected === id) cls.push("is-sel");
+      const pick = st.swapPick.indexOf(id);
+      if (pick >= 0) cls.push("is-pick");
+      if (st.phase === "toast" && gs.unhappy > 0) cls.push("is-target");
+      if (gs.unhappy >= CONFIG.unhappyLimit - 1) cls.push("is-risk");
+      inner += guestHTML(id, "", false);
+      // status lives in the cell's own strip under the card, never on the card face
+      if (st.phase !== "setup") {
+        let pips = "";
+        for (let k = 0; k < CONFIG.unhappyLimit; k++) pips += `<i class="pip ${k < gs.unhappy ? "on" : ""}"></i>`;
+        const fc = pick >= 0 && swapCosts() ? `<b class="fc">${pick === 0 ? "A" : "B"} +1</b>` : pick >= 0 ? `<b class="fc free">${pick === 0 ? "A" : "B"}</b>` : "";
+        marks = `<div class="cell-marks" aria-label="${t("unhappy")} ${gs.unhappy}/${CONFIG.unhappyLimit}"><span class="pips">${pips}</span>${fc}</div>`;
+      }
     } else inner += `<div class="empty-seat">${lay.seat}</div>`;
-    b += `<div class="${cls.join(" ")}" data-cell="${i}">${inner}</div>`;
+    const lbl = id ? `${t("seat")} ${lay.seat}: ${gName(id)}` : `${t("seat")} ${lay.seat}`;
+    b += `<div class="${cls.join(" ")}" data-cell="${i}"${clickable && !st.busy ? ` tabindex="0" role="button"` : ""} aria-label="${lbl}">${inner}${marks}</div>`;
   });
   $("#board").innerHTML = `<div class="board-grid">${b}</div>`;
   $("#board").classList.toggle("has-art", !!boardArt);
@@ -785,76 +836,204 @@ function render() {
 
   // tray
   const unseated = GUESTS.filter((g) => cellOf(g.id) < 0);
+  document.body.classList.toggle("is-setup", st.phase === "setup");
   $("#trayWrap").classList.toggle("hidden", st.phase !== "setup");
-  $("#tray").innerHTML = unseated.map((g) => guestHTML(g.id, `tray-guest ${st.selected === g.id ? "selected" : ""}`)).join("") ||
+  $("#rosterEyebrow").textContent = Z() ? "宾客名册" : "THE GUEST LIST";
+  $("#rosterTitle").textContent = Z() ? "等待入座" : "Waiting guests";
+  $("#rosterCount").textContent = Z() ? `还剩 ${unseated.length} 位` : `${unseated.length} remaining`;
+  $("#rosterClear").textContent = t("b_clear");
+  $("#tray").innerHTML = unseated.map((g) => `<div class="tray-slot ${st.selected === g.id ? "is-sel" : ""}" data-guest="${g.id}" tabindex="0" role="button" aria-pressed="${st.selected === g.id}" aria-label="${gName(g.id)}">${guestHTML(g.id, "tray-guest", false)}</div>`).join("") ||
     `<div class="muted tray-empty">${LANG === "zh" ? "全部宾客已入座 ✓" : "Everyone is seated ✓"}</div>`;
 
   renderPhase();
   renderDetail();
+  restoreFocus(focusKey);
+}
+
+// ---------- outer chrome (top bar, status, log) ----------
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"];
+function renderTop() {
+  const ph = st.phase, r = st.round;
+  const items = [{ k: "opening", label: t("opening"), on: ph === "opening", done: r >= 1 || ph === "end" }];
+  for (let i = 1; i <= CONFIG.rounds; i++) items.push({ k: i, label: stageName(i), on: r === i && !["end", "final"].includes(ph), done: r > i || ph === "final" || (ph === "end" && r >= i) });
+  items.push({ k: "final", label: Z() ? "最终结算" : "Final check", on: ph === "final", done: false });
+  $("#roundTrack").innerHTML = items.map((x) => `<li class="${x.on ? "on" : ""} ${x.done ? "done" : ""}"${x.on ? ` aria-current="step"` : ""}>${x.label}</li>`).join("");
+  const cur = items.findIndex((x) => x.on);
+  const now = ph === "setup" ? (Z() ? "准备 · 排座" : "Setup · Seating") : cur >= 0 ? `${cur}/${items.length - 1} · ${items[cur].label}` : ph === "end" ? (Z() ? "婚礼结束" : "Wedding over") : "";
+  $("#stageNow").textContent = now;
+  $("#stageBar").setAttribute("aria-label", (Z() ? "婚礼进程（点击查看各环节说明）：" : "Wedding progress (opens stage details): ") + now);
+  $("#menuBtn").textContent = Z() ? "菜单" : "Menu";
+  $("#venuePick").innerHTML = `<div class="mw-eyebrow">${t("venuePick")}</div>` + VENUES.map((v, i) => `<button type="button" class="${i === st.venue ? "on" : ""}" ${st.phase === "setup" ? "" : "disabled"} onclick="changeVenue(${i})">${L(v.name)}</button>`).join("");
+}
+function icon(name) {
+  // small monochrome line icons for the outer frame (no system emoji)
+  const p = {
+    scandal: `<path d="M12 2l2.2 6.2L20.5 6l-3.8 5.2L22 14l-6.4.6L16 21l-4-4.6L8 21l.4-6.4L2 14l5.3-2.8L3.5 6l6.3 2.2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>`,
+    happy: `<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 14.5c1 1.6 2.4 2.4 4 2.4s3-.8 4-2.4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><circle cx="9" cy="10" r="1.2" fill="currentColor"/><circle cx="15" cy="10" r="1.2" fill="currentColor"/>`,
+  }[name];
+  return `<svg class="ic ic-${name}" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+}
+function renderStatus() {
+  const zh = Z(), lim = CONFIG.scandalLimit;
+  const seat = st.phase === "setup" ? `<div class="st-row"><span>${zh ? "已入座" : "Seated"}</span><b>${seatedCount()} / ${GUESTS.length}</b></div>` : "";
+  $("#statusBox").innerHTML = `<div class="st-emblems">${emblem("A", "st-emblem")}${emblem("B", "st-emblem")}</div>
+    <div class="mw-eyebrow">${zh ? "两国联姻" : "THE TWO KINGDOMS"}</div><h2 class="mw-h">${zh ? "婚礼状况" : "Wedding status"}</h2>
+    <div class="st-rows">${seat}
+      <div class="st-row st-scandal ${st.scandals ? "hot" : ""}">${icon("scandal")}<span>${zh ? "风波" : "Scandals"}</span><b>${st.scandals} / ${lim}</b></div>
+      <div class="st-row st-happy">${icon("happy")}<span>${zh ? "好感" : "Happy"}</span><b>${st.happy}</b></div>
+    </div>`;
+  $("#logEyebrow").textContent = zh ? "最近发生" : "RECENT EVENTS";
+  $("#fullLogBtn").textContent = zh ? "查看完整记录" : "View full log";
+  updateRecent();
+}
+function updateRecent() {
+  const items = [...$("#log").children].slice(0, 3);
+  $("#recentLog").innerHTML = items.map((li) => `<li class="${li.className}">${li.textContent.replace(/</g, "&lt;")}</li>`).join("");
+}
+function rememberFocus() {
+  const a = document.activeElement;
+  if (!a || a === document.body) return null;
+  if (a.dataset && a.dataset.cell) return `.cell[data-cell="${a.dataset.cell}"]`;
+  if (a.closest && a.closest(".tray-slot")) return `.tray-slot[data-guest="${a.closest(".tray-slot").dataset.guest}"]`;
+  if (a.closest && a.closest("#actions") && a.dataset.act) return `#actions [data-act="${a.dataset.act}"]`;
+  return null;
+}
+function restoreFocus(sel) {
+  if (!sel) return;
+  const el = document.querySelector(sel);
+  if (el && el !== document.activeElement) el.focus({ preventScroll: true });
 }
 
 function renderPhase() {
-  const more = (x) => `<details class="phase-more"><summary>${Z() ? "详细说明" : "Details"}</summary>${x}</details>`;
-  const r = st.round;
-  let title = "", text = "", acts = "";
-  switch (st.phase) {
-    case "setup":
-      title = t("ph_setup_t"); text = more(t("ph_setup", { v: L(venue().name) }));
-      acts = `<button onclick="randomSeat()">${t("b_random")}</button>
-        <button onclick="clearSeats()">${t("b_clear")}</button>
-        <button class="primary" ${seatedCount() < GUESTS.length ? "disabled" : ""} onclick="confirmSeats()">${t("b_confirm")} (${seatedCount()}/${GUESTS.length})</button>
-        <div class="venue-pick"><span class="muted">${t("venuePick")}:</span> ${VENUES.map((v, i) => `<button class="mini ${i === st.venue ? "on" : ""}" onclick="changeVenue(${i})">${L(v.name)}</button>`).join("")}</div>`;
-      break;
-    case "opening":
-      title = LANG === "zh" ? "开场八卦" : "Opening gossip"; text = "…"; break;
-    case "reveal":
-      if (st.peekMode) {
-        title = t("ph_peek_t"); text = more(t("ph_peek"));
-        acts = `<button onclick="st.peekMode=false;render()">${t("b_cancel")}</button>`;
-      } else {
-        title = t("ph_reveal_t", { r, s: stageName(r) }); text = more(t("ph_reveal"));
-        const left = GUESTS.some((g) => !st.guests[g.id].revealed && !st.guests[g.id].peeked);
-        const can = (st.happy >= CONFIG.peekCost || st.freePeek > 0) && left;
-        acts = `<button ${can ? "" : "disabled"} onclick="st.peekMode=true;render()">🤫 ${st.freePeek > 0 ? t("b_peekFree") : t("b_peek", { c: CONFIG.peekCost })}</button>`;
-      }
-      break;
-    case "resolve": title = t("ph_resolve_t"); text = t("ph_resolve"); break;
-    case "swap": {
-      title = t("ph_swap_t", { r, s: stageName(r) }); text = more(swapCosts() ? t("ph_swap") : t("ph_swapFree"));
-      const total = stageKey() ? STAGES[r - 1].swaps : 1;
-      if (total > 1) text += `<div class="pick-note">${t("swapCount", { i: total - st.swapsLeft + 1, n: total })}</div>`;
-      const last = r >= CONFIG.rounds;
-      text += `<div class="pick-note">${st.swapPick.length ? t(swapCosts() ? "swapPicked" : "swapPickedFree", { a: gName(st.swapPick[0]) }) + (st.swapPick[1] ? `<br>${t(swapCosts() ? "swapWith" : "swapWithFree", { b: gName(st.swapPick[1]) })}` : "") : ""}</div>`;
-      const lbl = st.swapsLeft > 1 ? "b_swap_more" : stageKey() === "seating" ? "b_swap_resolve" : stageKey() === "toasts" ? "b_swap_toast" : last ? "b_swap_last" : "b_swap_next";
-      acts = `<button class="primary" ${st.swapPick.length === 2 ? "" : "disabled"} onclick="finishSwap()">⇄ ${t(lbl)}</button>`;
+  const zh = Z(), r = st.round, ph = st.phase, k = stageKey(r);
+  const act = (key, label, opts = {}) => `<button type="button" data-act="${key}" class="${opts.primary ? "primary" : ""} ${opts.cls || ""}" ${opts.disabled ? "disabled" : ""} onclick="${opts.on}">${label}</button>`;
+  const fact = (dt, dd, cls = "") => `<div class="${cls}"><dt>${dt}</dt><dd>${dd}</dd></div>`;
+  const seatOf = (id) => LAYOUT[cellOf(id)] ? LAYOUT[cellOf(id)].seat : "?";
+  const nameSeat = (id) => `<b>${gName(id)}</b>${cellOf(id) >= 0 ? ` <span class="seatno">${zh ? `${seatOf(id)} 号座` : `seat ${seatOf(id)}`}</span>` : ""}`;
+  const stageLbl = r >= 1 && r <= CONFIG.rounds ? `${ROMAN[r - 1]} / ${stageName(r)}` : "";
+  // the step after the current one, read from this stage's own step list
+  const cur = { reveal: st.peekMode ? ["peek", "peekFree"] : ["reveal", "reveal2"], resolve: ["resolve"], swap: ["swap", "swapFree", "swap2", "swapFree2"], toast: ["toast"], final: ["farewell"] }[ph] || [];
+  let nextTxt = "";
+  if (k) {
+    const steps = STAGES[r - 1].steps, i = steps.findIndex((x) => cur.includes(x));
+    const rest = i >= 0 ? steps.slice(i + 1).filter((x) => x !== "noSwap") : [];
+    nextTxt = rest.length ? L(STEP_NAMES[rest[0]]) : (r < CONFIG.rounds ? `${zh ? "环节" : "Stage"} ${ROMAN[r]} · ${stageName(r + 1)}` : (zh ? "最终结算" : "Final check"));
+  }
+  let eyebrow = stageLbl, title = "", facts = "", acts = "", more = "";
+  switch (ph) {
+    case "setup": {
+      const n = seatedCount(), N = GUESTS.length, miss = N - n;
+      eyebrow = `${L(venue().name)} / ${zh ? "准备" : "Setup"}`;
+      title = zh ? "安排座位" : "Seat the guests";
+      facts = fact(zh ? "已入座" : "Seated", `${n} / ${N}`) +
+        fact(zh ? "当前选中" : "Selected", st.selected ? nameSeat(st.selected) : `<span class="muted">${zh ? "无" : "none"}</span>`, "f-sel");
+      acts = `<div class="ra-row">${act("roster", (zh ? "宾客 " : "Guests ") + `<span class="badge">${N - n}</span>`, { cls: "only-narrow", on: "toggleRoster()" })}
+          ${act("cancel", zh ? "取消选择" : "Cancel selection", { disabled: !st.selected, on: "st.selected=null;render()" })}</div>
+        <div class="ra-row">${act("random", t("b_random"), { on: "randomSeat()" })}${act("clear", t("b_clear"), { on: "clearSeats()", cls: "not-narrow" })}</div>
+        ${act("confirm", miss > 0 ? (zh ? `确认座位 · 还差 ${miss} 位` : `Confirm seats · ${miss} to go`) : t("b_confirm"), { primary: true, disabled: miss > 0, on: "confirmSeats()", cls: "ra-main" })}`;
+      more = t("ph_setup", { v: L(venue().name) });
       break;
     }
-    case "toast":
-      title = t("ph_toast_t", { r, s: stageName(r) }); text = more(t("ph_toast"));
-      acts = `<button class="primary" onclick="nextStage()">${t("b_toastDone")}</button>`;
+    case "opening":
+      eyebrow = zh ? "开场" : "Opening"; title = zh ? "开场八卦" : "Opening gossip";
+      facts = fact(zh ? "接下来" : "Up next", `${zh ? "环节" : "Stage"} I · ${stageName(1)}`);
+      acts = act("wait", zh ? "请稍候…" : "One moment…", { disabled: true, cls: "ra-main" });
       break;
-    case "final": title = t("ph_final_t"); text = t("ph_resolve"); break;
-    case "end":
-      title = st.scandals >= CONFIG.scandalLimit ? t("loseT") : t("winT");
-      acts = `<button class="primary" onclick="newGame()">${t("b_again")}</button>`;
+    case "reveal": {
+      const total = k ? STAGES[r - 1].reveals : 1, done = total - st.toReveal;
+      const free = st.freePeek > 0;
+      const left = GUESTS.some((g) => !st.guests[g.id].revealed && !st.guests[g.id].peeked);
+      const can = (st.happy >= CONFIG.peekCost || free) && left;
+      if (st.peekMode) {
+        title = t("ph_peek_t").replace("…", "");
+        facts = fact(zh ? "花费" : "Cost", free ? (zh ? "免费（致辞）" : "Free (Speeches)") : `${CONFIG.peekCost} ${zh ? "点好感" : "Happy"} · ${zh ? "剩余" : "you have"} ${st.happy}`) +
+          fact(zh ? "之后" : "Then", zh ? `继续翻牌（${done} / ${total}）` : `Back to revealing (${done} / ${total})`);
+        acts = `<div class="ra-row">${act("cancel", t("b_cancel"), { on: "st.peekMode=false;render()" })}</div>`;
+        more = t("ph_peek");
+      } else {
+        title = zh ? "翻开一张秘密" : "Reveal a secret";
+        facts = fact(zh ? "进度" : "Progress", zh ? `已翻 ${done} / ${total}` : `${done} of ${total} revealed`) +
+          fact(zh ? "打听" : "Gossip", free ? (zh ? "免费 1 次" : "Free (1 left)") : `${CONFIG.peekCost} ${zh ? "点好感" : "Happy"} · ${zh ? "剩余" : "you have"} ${st.happy}`) +
+          fact(zh ? "接下来" : "Up next", nextTxt);
+        acts = `<div class="ra-row">${act("peek", free ? (zh ? "免费打听" : "Gossip · Free") : (zh ? `打听 · ${CONFIG.peekCost} 点好感` : `Gossip · ${CONFIG.peekCost} Happy`), { disabled: !can, on: "st.peekMode=true;render()" })}</div>`;
+        more = t("ph_reveal");
+      }
       break;
+    }
+    case "resolve":
+      title = zh ? "结算中" : "Resolving";
+      facts = fact(zh ? "顺序" : "Order", zh ? "喜欢 → 不高兴 → 讨厌" : "Likes → Unhappy → Dislikes") + fact(zh ? "接下来" : "Up next", nextTxt);
+      acts = act("wait", zh ? "结算中…" : "Resolving…", { disabled: true, cls: "ra-main" });
+      more = t("ph_resolve");
+      break;
+    case "swap": {
+      const total = k ? STAGES[r - 1].swaps : 1, i = total - st.swapsLeft + 1, cost = swapCosts();
+      const last = r >= CONFIG.rounds;
+      const lbl = st.swapsLeft > 1 ? "b_swap_more" : k === "seating" ? "b_swap_resolve" : k === "toasts" ? "b_swap_toast" : last ? "b_swap_last" : "b_swap_next";
+      if (st.busy) {
+        title = zh ? "交换中" : "Swapping";
+        facts = fact(zh ? "进度" : "Progress", zh ? `第 ${i} / ${total} 次` : `Swap ${i} of ${total}`);
+        acts = act("wait", zh ? "交换中…" : "Swapping…", { disabled: true, cls: "ra-main" });
+        break;
+      }
+      title = zh ? "对调两位宾客" : "Swap two guests";
+      const [a, b] = st.swapPick;
+      const fore = (id) => {
+        if (!cost) return `${gName(id)}: ${zh ? "不加不高兴" : "no Unhappy"}`;
+        const n = st.guests[id].unhappy + 1, lim = CONFIG.unhappyLimit;
+        return `<span class="${n >= lim ? "risk" : ""}">${gName(id)}: ${n - 1} → ${n} / ${lim}${n >= lim ? (zh ? "（结算时引发风波）" : " (Scandal at the resolve)") : ""}</span>`;
+      };
+      facts = fact(zh ? "进度" : "Progress", zh ? `第 ${i} / ${total} 次` : `Swap ${i} of ${total}`) +
+        fact(zh ? "对调" : "Swap", a ? `${nameSeat(a)}<br>⇵ ${b ? nameSeat(b) : `<span class="muted">${zh ? "再选一位" : "pick a second guest"}</span>`}` : `<span class="muted">${zh ? "选第一位宾客" : "pick the first guest"}</span>`, "f-swap") +
+        fact(zh ? "代价" : "Cost", cost ? (a && b ? `${fore(a)}<br>${fore(b)}` : (zh ? "两位各 +1 不高兴" : "Both guests +1 Unhappy")) : (zh ? "免费（入席）" : "Free (Seating)")) +
+        fact(zh ? "之后" : "Then", st.swapsLeft > 1 ? (zh ? "再换 1 次" : "One more swap") : nextTxt);
+      acts = `<div class="ra-row">${act("clearpick", zh ? "重选" : "Clear picks", { disabled: !a, on: "st.swapPick=[];render()" })}</div>
+        ${act("swap", `${t("b_swap")}${a && b ? "" : ` · ${zh ? `已选 ${st.swapPick.length}/2` : `${st.swapPick.length}/2 picked`}`}`, { primary: true, disabled: !(a && b), on: "finishSwap()", cls: "ra-main" })}`;
+      more = cost ? t("ph_swap") : t("ph_swapFree");
+      break;
+    }
+    case "toast": {
+      const targets = GUESTS.filter((g) => cellOf(g.id) >= 0 && st.guests[g.id].unhappy > 0);
+      title = zh ? "敬酒（可选）" : "Toasts (optional)";
+      facts = fact(zh ? "剩余好感" : "Happy left", `${st.happy}`) +
+        fact(zh ? "每杯花费" : "Cost", zh ? "1 点好感 = −1 不高兴" : "1 Happy = −1 Unhappy") +
+        fact(zh ? "可敬对象" : "Targets", targets.length ? targets.map((g) => `${gName(g.id)} ${"●".repeat(st.guests[g.id].unhappy)}`).join("<br>") : `<span class="muted">${zh ? "没有人不高兴" : "Nobody is unhappy"}</span>`) +
+        fact(zh ? "之后" : "Then", r < CONFIG.rounds ? `${zh ? "环节" : "Stage"} ${ROMAN[r]} · ${stageName(r + 1)}` : (zh ? "最终结算" : "Final check"));
+      acts = act("toastdone", t("b_toastDone"), { primary: true, on: "nextStage()", cls: "ra-main" });
+      more = t("ph_toast");
+      break;
+    }
+    case "final":
+      eyebrow = zh ? "终局" : "FINALE"; title = zh ? "最终结算" : "Final check";
+      facts = fact(zh ? "顺序" : "Order", zh ? "剩下的秘密全部翻开 → 喜欢 → 不高兴 → 讨厌" : "Remaining secrets revealed → Likes → Unhappy → Dislikes");
+      acts = act("wait", zh ? "结算中…" : "Resolving…", { disabled: true, cls: "ra-main" });
+      more = t("ph_resolve");
+      break;
+    case "end": {
+      const win = st.scandals < CONFIG.scandalLimit;
+      eyebrow = zh ? "婚礼结束" : "THE END"; title = win ? t("winT") : t("loseT");
+      facts = fact(zh ? "风波" : "Scandals", `${st.scandals} / ${CONFIG.scandalLimit}`) + fact(zh ? "好感" : "Happy", `${st.happy}`);
+      acts = `<div class="ra-row">${act("summary", zh ? "查看结局" : "View summary", { on: "endGame(" + win + ")" })}</div>` + act("again", t("b_again"), { primary: true, on: "newGame()", cls: "ra-main" });
+      break;
+    }
   }
-  const k = stageKey(r);
-  if (k && ["reveal", "resolve", "swap", "toast", "final"].includes(st.phase)) {
-    const cur = { reveal: st.peekMode ? ["peek", "peekFree"] : ["reveal", "reveal2"], resolve: ["resolve"], swap: ["swap", "swapFree", "swap2", "swapFree2"], toast: ["toast"], final: ["farewell"] }[st.phase];
-    text = `<div class="stage-rule">✦ ${L(STAGES[r - 1].rule)}</div>${stepsHTML(r, cur)}` + text;
-  }
-  if (st.report.length && st.phase !== "setup") {
-    text += `<div class="report"><div class="report-h">${Z() ? (st.phase === "final" || st.phase === "end" ? "最终结算发生了什么" : "这个环节发生了什么") : (st.phase === "final" || st.phase === "end" ? "What happened at the final check" : "What happened this stage")}</div>
+  // details on demand: this stage's rule + order of steps + longer help + what happened
+  let det = "";
+  if (k && ["reveal", "resolve", "swap", "toast", "final"].includes(ph)) det += `<div class="stage-rule">${L(STAGES[r - 1].rule)}</div>${stepsHTML(r, cur)}`;
+  if (more) det += `<p>${more}</p>`;
+  if (st.report.length && ph !== "setup") {
+    det += `<div class="report"><div class="report-h">${zh ? (ph === "final" || ph === "end" ? "最终结算发生了什么" : "这个环节发生了什么") : (ph === "final" || ph === "end" ? "What happened at the final check" : "What happened this stage")}</div>
       ${st.report.map((e) => `<div class="report-i n-${e.kind}">${e.text.replace(/</g, "&lt;")}</div>`).join("")}</div>`;
   }
-  const c = coachText();
-  // compact status: stays visible in the sticky side panel when the header has scrolled away
-  const stg = st.round >= 1 && st.round <= CONFIG.rounds ? `${Z() ? "环节" : "Stage"} ${st.round}/${CONFIG.rounds}` : (st.phase === "setup" ? (Z() ? "准备" : "Setup") : "");
-  $("#miniStatus").innerHTML = `${stg ? `<span>${stg}</span>` : ""}<span class="ms-scandal ${st.scandals ? "hot" : ""}">💥 ${Z() ? "风波" : "Scandals"} ${st.scandals}/${CONFIG.scandalLimit}</span><span class="ms-happy">☺ ${Z() ? "好感" : "Happy"} ${st.happy}</span>`;
+  if (facts) det = `<dl class="rp-facts only-narrow">${facts}</dl>` + det; // narrow screens read the facts from the folded details
+  $("#phaseEyebrow").textContent = eyebrow;
   $("#phaseTitle").textContent = title;
-  $("#phaseText").innerHTML = (c ? `<div class="coach">${c}</div>` : "") + text;
+  $("#phaseNow").innerHTML = coachText();
+  $("#phaseFacts").innerHTML = facts;
   $("#actions").innerHTML = acts;
+  $("#phaseText").innerHTML = det;
+  $("#phaseMoreBtn").textContent = NARROW.matches ? (zh ? "详情" : "Details") : k && ph !== "setup" ? (zh ? "本环节规则与记录" : "Stage rules & record") : (zh ? "详细说明" : "Details");
+  $("#phaseMore").classList.toggle("hidden", !det);
 }
 
 function secretCardHTML(n, front = true) {
@@ -895,13 +1074,14 @@ function showReveal(id, title) {
   });
 }
 
-function renderDetail() {
-  const id = st.hover || st.selected;
-  if (!id) { $("#detail").innerHTML = `<div class="muted">${t("hoverHint")}</div>`; return; }
+function renderDetail(force) {
+  // selection wins over hover, so the panel does not flicker while the mouse crosses the board
+  const id = force || st.selected || st.swapPick[st.swapPick.length - 1] || st.hover;
+  if (!id) { $("#detail").innerHTML = `<div class="muted">${t(window.matchMedia && matchMedia("(hover: none)").matches ? "touchHint" : "hoverHint")}</div>`; return; }
   const g = G[id], gs = st.guests[id];
   let sec;
   if (gs.revealed) sec = secretCardHTML(gs.secret, true);
-  else if (gs.peeked) sec = `<div class="peek-mem">👁 ${t("peeked")}${secretCardHTML(gs.secret, true)}</div>`;
+  else if (gs.peeked) sec = `<div class="peek-mem"><span class="peek-tag">${t("peeked")}</span>${secretCardHTML(gs.secret, true)}</div>`;
   else sec = secretBackHTML(S[gs.secret].type, t(S[gs.secret].type) + " · " + t("hidden"));
   let status = "";
   if (gs.revealed && gs.secret != null && cellOf(id) >= 0) {
@@ -916,7 +1096,7 @@ function renderDetail() {
     const msg = like
       ? (m.length ? (LANG === "zh" ? `若公开：♥ 会被满足（${w}）` : `If revealed: ♥ would be met (${w})`) : (LANG === "zh" ? "若公开：♥ 不会被满足" : "If revealed: ♥ would not be met"))
       : (m.length ? (LANG === "zh" ? `若公开：✕ 会冲突（${w}）` : `If revealed: ✕ would clash (${w})`) : (LANG === "zh" ? "若公开：✕ 不会冲突" : "If revealed: ✕ no clash"));
-    status = `<div class="status peek-hint ${m.length ? (like ? "good" : "bad") : like ? "warn" : "ok"}">👁 ${msg}</div>`;
+    status = `<div class="status peek-hint ${m.length ? (like ? "good" : "bad") : like ? "warn" : "ok"}">${msg}</div>`;
   }
   const card = IMG["card_" + g.id];
   $("#detail").innerHTML = `<div class="detail k${g.k}">
@@ -934,6 +1114,7 @@ function log(msg, cls = "") {
   const li = document.createElement("li");
   li.className = cls; li.textContent = msg;
   $("#log").prepend(li);
+  updateRecent();
 }
 function openModal(html, locked = false) {
   $("#modal").classList.remove("wide");
@@ -994,19 +1175,19 @@ function rulesHTML() {
   const zh = Z(), U = CONFIG.unhappyLimit, SL = CONFIG.scandalLimit;
   const full = rulesFullHTML().replace(/^<div class="rules"><h2>[^<]*<\/h2>/, "").replace(/<\/div>$/, "");
   const cheat = zh ? [
-    `🎯 <b>目标</b>：走完 5 个环节，风波少于 ${SL} 次就赢。`,
-    `🪑 <b>邻座</b>只看上下左右（物件也算），斜角不算。`,
+    `✦ <b>目标</b>：走完 5 个环节，风波少于 ${SL} 次就赢。`,
+    `✦ <b>邻座</b>只看上下左右（物件也算），斜角不算。`,
     `♥ <b>喜欢</b>：挨着 → 第一次满足时你 +1 好感；没挨着 → 宾客 +1 不高兴 ●。攒满 ${U} 个 ● = 1 次风波。`,
     `✕ <b>讨厌</b>：挨着 → 1 次风波，每次结算都会再来，直到拆开。`,
-    `🔁 <b>每个环节</b>：翻牌 → 结算（自动）→ 换座（两位都 +1 ●）。翻几张、换几次每个环节不同，开始时会告诉你。`,
-    `☺ <b>好感</b>用来打听（偷看秘密）和敬酒（消 ●）。`,
+    `✦ <b>每个环节</b>：翻牌 → 结算（自动）→ 换座（两位都 +1 ●）。翻几张、换几次每个环节不同，开始时会告诉你。`,
+    `✦ <b>好感</b>用来打听（偷看秘密）和敬酒（消 ●）。`,
   ] : [
-    `🎯 <b>Goal</b>: finish 5 stages with fewer than ${SL} Scandals.`,
-    `🪑 <b>Neighbors</b> are up/down/left/right only (objects count), no diagonals.`,
+    `✦ <b>Goal</b>: finish 5 stages with fewer than ${SL} Scandals.`,
+    `✦ <b>Neighbors</b> are up/down/left/right only (objects count), no diagonals.`,
     `♥ <b>Like</b>: next to it → +1 Happy the first time; not next to it → guest +1 Unhappy ●. ${U} ● = 1 Scandal.`,
     `✕ <b>Dislike</b>: next to it → 1 Scandal, again every resolve until you split them.`,
-    `🔁 <b>Each stage</b>: reveal → resolve (automatic) → swap (both guests +1 ●). Counts differ per stage; you're told at the start.`,
-    `☺ <b>Happy</b> pays for gossip (peek a secret) and toasts (remove ●).`,
+    `✦ <b>Each stage</b>: reveal → resolve (automatic) → swap (both guests +1 ●). Counts differ per stage; you're told at the start.`,
+    `✦ <b>Happy</b> pays for gossip (peek a secret) and toasts (remove ●).`,
   ];
   return `<div class="rules"><h2>${zh ? "规则速查" : "Quick rules"}</h2>
     <ul class="cheat">${cheat.map((x) => `<li>${x}</li>`).join("")}</ul>
@@ -1016,20 +1197,91 @@ function rulesHTML() {
 }
 
 // ---------- wire up ----------
+// Touch: a long press on a card opens its large preview and never counts as a click.
+let pressTimer = null, pressFired = false;
+function previewGuest(id) {
+  renderDetail(id); // this card only; the real selection is untouched
+  const html = $("#detail").innerHTML;
+  renderDetail();
+  openModal(`<div class="card-preview">${html}<p style="text-align:center"><button onclick="closeModal()">${Z() ? "返回" : "Back"}</button></p></div>`);
+}
+function bindPress(root) {
+  root.addEventListener("touchstart", (e) => {
+    const g = e.target.closest("[data-guest]"); if (!g) return;
+    pressFired = false;
+    clearTimeout(pressTimer);
+    pressTimer = setTimeout(() => { pressFired = true; previewGuest(g.dataset.guest); }, 480);
+  }, { passive: true });
+  ["touchend", "touchmove", "touchcancel"].forEach((ev) => root.addEventListener(ev, () => clearTimeout(pressTimer), { passive: true }));
+  root.addEventListener("contextmenu", (e) => { if (e.target.closest("[data-guest]")) e.preventDefault(); });
+}
+const swallowPress = (e) => { if (pressFired) { pressFired = false; e.preventDefault(); e.stopPropagation(); return true; } return false; };
+
 $("#board").addEventListener("click", (e) => {
+  if (swallowPress(e)) return;
   const c = e.target.closest(".cell"); if (c) onCellClick(+c.dataset.cell);
 });
+$("#board").addEventListener("keydown", (e) => {
+  const c = e.target.closest(".cell");
+  if (c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onCellClick(+c.dataset.cell); }
+  if (c && (e.key === "v" || e.key === "V") && st.cells[+c.dataset.cell]) previewGuest(st.cells[+c.dataset.cell]);
+});
 $("#board").addEventListener("mouseover", (e) => {
+  if (st.animating) return;
   const g = e.target.closest(".guest"); const id = g ? g.dataset.guest : null;
   if (id !== st.hover) { st.hover = id; render(); }
 });
-$("#board").addEventListener("mouseleave", () => { st.hover = null; render(); });
-$("#tray").addEventListener("click", (e) => { const g = e.target.closest(".guest"); if (g) onTrayClick(g.dataset.guest); });
+$("#board").addEventListener("mouseleave", () => { if (st.animating) return; st.hover = null; render(); });
+$("#board").addEventListener("focusin", (e) => {
+  const c = e.target.closest(".cell"); const id = c ? st.cells[+c.dataset.cell] : null;
+  if (id && id !== st.hover && !st.animating) { st.hover = id; renderDetail(); }
+});
+bindPress($("#board"));
+bindPress($("#tray"));
+$("#tray").addEventListener("click", (e) => {
+  if (swallowPress(e)) return;
+  const g = e.target.closest(".tray-slot"); if (g) onTrayClick(g.dataset.guest);
+});
+$("#tray").addEventListener("keydown", (e) => {
+  const g = e.target.closest(".tray-slot");
+  if (g && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onTrayClick(g.dataset.guest); }
+});
 $("#tray").addEventListener("mouseover", (e) => {
-  const g = e.target.closest(".guest"); const id = g ? g.dataset.guest : null;
+  const g = e.target.closest(".tray-slot"); const id = g ? g.dataset.guest : null;
   if (id && id !== st.hover) { st.hover = id; renderDetail(); }
 });
 $("#trayWrap").addEventListener("click", onTrayAreaClick);
+$("#rosterClose").onclick = (e) => { e.stopPropagation(); toggleRoster(false); };
+
+// narrow screens: the guest list becomes a drawer above the bottom bar and the card preview moves under the board
+const NARROW = window.matchMedia("(max-width: 1079px)");
+function toggleRoster(open) {
+  const on = open ?? !document.body.classList.contains("roster-open");
+  document.body.classList.toggle("roster-open", on);
+}
+function placePanels() {
+  const n = NARROW.matches;
+  if (n && $("#detailWrap").parentElement !== $("#belowBoard")) $("#belowBoard").appendChild($("#detailWrap"));
+  if (!n && $("#detailWrap").parentElement !== $("#actionPanel")) $("#actionPanel").insertBefore($("#detailWrap"), $("#actions"));
+  if (!n) document.body.classList.remove("roster-open");
+  if (st) render();
+}
+// keep room under the page for the fixed bottom bar
+if (window.ResizeObserver) new ResizeObserver(() => document.body.style.setProperty("--bar", (NARROW.matches ? $("#actionPanel").offsetHeight : 112) + "px")).observe($("#actionPanel"));
+NARROW.addEventListener ? NARROW.addEventListener("change", placePanels) : NARROW.addListener(placePanels);
+placePanels();
+
+function closeMenu() { $("#menu").open = false; }
+$("#menu").addEventListener("click", (e) => { if (e.target.closest("button")) setTimeout(closeMenu, 0); });
+document.addEventListener("click", (e) => { if (!e.target.closest("#menu")) closeMenu(); });
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  if ($("#menu").open) { closeMenu(); $("#menuBtn").focus(); return; }
+  if (!$("#modal").classList.contains("hidden") && $("#modalClose").style.display !== "none") closeModal();
+  else if (document.body.classList.contains("roster-open")) toggleRoster(false);
+});
+$("#stageBar").onclick = () => openModal(`<div class="rules"><h2>${Z() ? "婚礼进程" : "Wedding schedule"}</h2>${stageTableHTML()}</div>`);
+
 $("#btnLang").onclick = () => { LANG = LANG === "zh" ? "en" : "zh"; render(); if (!$("#modal").classList.contains("hidden")) { if ($("#modalBody .rules")) openModal(rulesHTML()); else if ($("#modalBody .story")) openStory(); else if ($("#modalBody .tut")) openTutorial(+$("#modalBody .tut").dataset.page); } };
 $("#btnRules").onclick = () => openModal(rulesHTML());
 $("#btnRestart").onclick = () => {
@@ -1042,7 +1294,8 @@ $("#btnStory").onclick = () => openStory();
 $("#btnHow").onclick = () => openTutorial(0);
 const SPEEDS = [{ d: 1700, zh: "慢", en: "Slow" }, { d: 1100, zh: "中", en: "Normal" }, { d: 500, zh: "快", en: "Fast" }];
 function speedLabel() { const sp = SPEEDS.find((x) => x.d === CONFIG.resolveDelay) || SPEEDS[1]; return (Z() ? "速度：" : "Speed: ") + L(sp); }
-$("#btnSpeed").onclick = () => {
+$("#btnSpeed").onclick = (e) => {
+  e.stopPropagation(); // stay in the menu so the player can cycle through speeds
   const i = SPEEDS.findIndex((x) => x.d === CONFIG.resolveDelay);
   CONFIG.resolveDelay = SPEEDS[(i + 1) % SPEEDS.length].d;
   $("#btnSpeed").textContent = speedLabel();

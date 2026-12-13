@@ -2,76 +2,76 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mysterious Wedding</title>
 <meta name="claude:search" content="A solo seating-and-deduction board game set at a royal wedding between the Cat Kingdom and the Dog Kingdom. Seat 11 quirky guests on a 4×4 venue board, reveal their hidden likes and dislikes one stage at a time, and swap seats to keep scandals below three. Medieval illuminated-manuscript art on parchment; bilingual Chinese and English.">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <div id="notices" class="notices"></div>
+<body class="mw">
 <div id="bg"></div>
 
-<header class="topbar">
-  <div class="brand">
-    <div id="logo"></div>
-    <div>
-      <h1 data-t="title">Mysterious Wedding</h1>
-      <div class="sub" data-t="subtitle"></div>
-    </div>
-  </div>
-
-  <div class="tracks">
-    <div class="track">
-      <div class="track-label" data-t="roundTrack"></div>
-      <div id="roundTrack" class="track-cells"></div>
-    </div>
-    <div class="track">
-      <div class="track-label" data-t="scandalTrack"></div>
-      <div id="scandalTrack" class="track-cells"></div>
-    </div>
-    <div class="track happy-box">
-      <div class="track-label" data-t="happyTokens"></div>
-      <div id="happyCount" class="happy-count">0</div>
-    </div>
-  </div>
-
-  <div class="top-buttons">
-    <button id="btnLang" class="ghost">EN</button>
-    <button id="btnStory" class="ghost" data-t="b_story"></button>
-    <button id="btnHow" class="ghost" data-t="howto"></button>
-    <button id="btnRules" class="ghost" data-t="rules"></button>
-    <button id="btnSpeed" class="ghost"></button>
-    <button id="btnRestart" class="ghost" data-t="restart"></button>
+<!-- top bar: name · stage progress (not clickable per stage; the whole strip opens stage details) · language + menu -->
+<header class="mw-top">
+  <div class="mw-brand"><span id="logo" class="mw-logo"></span><h1 data-t="title">Mysterious Wedding</h1></div>
+  <button id="stageBar" class="mw-stages" type="button" aria-haspopup="dialog">
+    <ol id="roundTrack" class="mw-track"></ol>
+    <span id="stageNow" class="mw-stage-now"></span>
+  </button>
+  <div class="mw-tools">
+    <button id="btnLang" class="mw-tool" type="button">中文</button>
+    <details id="menu" class="mw-menu">
+      <summary class="mw-tool" id="menuBtn"></summary>
+      <div class="mw-menu-list">
+        <button id="btnStory" type="button" data-t="b_story"></button>
+        <button id="btnHow" type="button" data-t="howto"></button>
+        <button id="btnRules" type="button" data-t="rules"></button>
+        <button id="btnSpeed" type="button"></button>
+        <button id="btnRestart" type="button" data-t="restart"></button>
+        <div id="venuePick" class="mw-venues"></div>
+      </div>
+    </details>
   </div>
 </header>
 
-<main class="layout">
-  <section class="board-area">
-    <div id="board" class="board"></div>
-    <div id="trayWrap" class="tray-wrap">
-      <div class="tray-title" data-t="trayTitle"></div>
+<main class="mw-main">
+  <!-- left: guest list while seating; status + recent log during play -->
+  <aside class="mw-left">
+    <section id="statusBox" class="mw-card mw-status"></section>
+    <section id="logBox" class="mw-card mw-logbox">
+      <div class="mw-eyebrow" id="logEyebrow"></div>
+      <ol id="recentLog" class="mw-recent"></ol>
+      <details class="mw-fulllog"><summary id="fullLogBtn"></summary><ol id="log" class="log"></ol></details>
+    </section>
+    <section id="trayWrap" class="mw-card mw-roster">
+      <div class="mw-roster-head">
+        <div><div class="mw-eyebrow" id="rosterEyebrow"></div><h2 class="mw-h" id="rosterTitle"></h2><div class="mw-sub" id="rosterCount"></div></div>
+        <div class="mw-roster-tools"><button id="rosterClear" class="only-narrow" type="button" onclick="clearSeats()"></button><button id="rosterClose" class="mw-x" type="button" aria-label="close">✕</button></div>
+      </div>
       <div id="tray" class="tray"></div>
-    </div>
+    </section>
+  </aside>
+
+  <section class="mw-center">
+    <div id="board" class="board"></div>
+    <div id="belowBoard" class="mw-below"></div>
   </section>
 
-  <aside class="side">
-    <div class="panel phase-panel">
-      <div id="miniStatus" class="mini-status"></div>
-      <div id="phaseTitle" class="phase-title"></div>
-      <div id="phaseText" class="phase-text"></div>
-      <div id="actions" class="actions"></div>
+  <!-- right: what to do now -->
+  <aside id="actionPanel" class="mw-right mw-card">
+    <div class="rp-info">
+      <div id="phaseEyebrow" class="mw-eyebrow"></div>
+      <h2 id="phaseTitle" class="mw-h rp-title"></h2>
+      <div id="phaseNow" class="rp-now" aria-live="polite"></div>
+      <dl id="phaseFacts" class="rp-facts"></dl>
+      <div id="notices" class="rp-broadcast" aria-live="polite"></div>
     </div>
-    <div class="panel detail-panel">
-      <div id="detail"></div>
-    </div>
-    <div class="panel log-panel">
-      <div class="panel-title" data-t="log"></div>
-      <ol id="log" class="log"></ol>
-    </div>
+    <div id="detailWrap" class="rp-detail"><div id="detail"></div></div>
+    <div id="actions" class="rp-actions"></div>
+    <details id="phaseMore" class="rp-more"><summary id="phaseMoreBtn"></summary><div id="phaseText" class="phase-text"></div></details>
   </aside>
 </main>
 
-<div id="modal" class="modal hidden">
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true">
   <div class="modal-box">
     <button id="modalClose" class="modal-close" aria-label="close">✕</button>
     <div id="modalBody"></div>
