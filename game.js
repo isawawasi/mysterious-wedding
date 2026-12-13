@@ -10,7 +10,7 @@ const T = {
   subtitle: { zh: "你是公主的闺蜜兼婚礼策划 · 别让婚礼变成外交事件", en: "You are the princess's best friend and wedding planner. Keep the peace." },
   roundTrack: { zh: "环节", en: "Stages" },
   scandalTrack: { zh: "风波", en: "Scandals" },
-  happyTokens: { zh: "开心", en: "Happy" },
+  happyTokens: { zh: "好感", en: "Happy" },
   rules: { zh: "规则", en: "Rules" },
   howto: { zh: "怎么玩", en: "How to play" },
   restart: { zh: "重新开始", en: "Restart" },
@@ -38,7 +38,7 @@ const T = {
   b_storyGo: { zh: "接受委托，开始安排座位", en: "Accept and start seating" },
   opening: { zh: "开场", en: "Opening" },
   ph_reveal_t: { zh: "环节 {r}「{s}」· 翻牌", en: "Stage {r}: {s} · Reveal" },
-  ph_reveal: { zh: "选择一位秘密还没公开的宾客，点击翻开这位宾客的秘密卡（必须）。翻牌前，可以花 1 个“开心”打听（偷看）一张秘密。", en: "Click a guest whose secret is hidden to reveal it (required). Before that, you may spend 1 Happy to gossip (peek) at a hidden secret." },
+  ph_reveal: { zh: "选择一位秘密还没公开的宾客，点击翻开这位宾客的秘密卡（必须）。翻牌前，可以花 1 点“好感”打听（偷看）一张秘密。", en: "Click a guest whose secret is hidden to reveal it (required). Before that, you may spend 1 Happy to gossip (peek) at a hidden secret." },
   ph_peek_t: { zh: "打听中…", en: "Gossiping…" },
   ph_peek: { zh: "点击一位秘密未公开、也还没打听过的宾客，偷看这张秘密。偷看不算翻开，也不生效。", en: "Click a guest whose secret is hidden and not yet peeked at. Peeking is not revealing and has no effect." },
   ph_resolve_t: { zh: "结算中…", en: "Resolving…" },
@@ -47,7 +47,7 @@ const T = {
   ph_swap: { zh: "必须对调座位。先点击一位宾客，再点击要和这位对调的宾客，然后确认。<b>两位宾客都 +1 个“不高兴”</b>。新座位要到下一次结算才检查。", en: "You must swap. Click one guest, then the guest they trade seats with, then confirm. <b>Both guests gain 1 Unhappy.</b> New seats are checked at the next resolve." },
   ph_swapFree: { zh: "入席时大家还在找座位：对调两位宾客，谁都不加不高兴。本环节的换座都换完后才结算。", en: "Guests are still finding seats: swap two guests — nobody gains Unhappy. The resolve comes after this stage's swaps." },
   ph_toast_t: { zh: "环节 {r}「{s}」· 敬酒（可选）", en: "Stage {r}: {s} · Toasts (optional)" },
-  ph_toast: { zh: "点击一位有不高兴的宾客，向这位宾客敬酒：花 1 个开心，去掉 1 个不高兴。可以敬多杯，敬完点击继续。", en: "Click a guest with Unhappy to toast them: spend 1 Happy to remove 1 Unhappy. Toast as often as you like, then continue." },
+  ph_toast: { zh: "点击一位有不高兴的宾客，向这位宾客敬酒：花 1 点好感，去掉 1 个不高兴。可以敬多杯，敬完点击继续。", en: "Click a guest with Unhappy to toast them: spend 1 Happy to remove 1 Unhappy. Toast as often as you like, then continue." },
   revealMore: { zh: "本环节还要翻开 {n} 张秘密。", en: "Reveal {n} more secrets this stage." },
   ph_final_t: { zh: "最终结算", en: "Final resolve" },
 
@@ -55,7 +55,7 @@ const T = {
   b_random: { zh: "随机就座", en: "Random seating" },
   b_clear: { zh: "全部撤下", en: "Unseat all" },
   b_confirm: { zh: "确认座位，开始婚礼", en: "Confirm seats & begin" },
-  b_peek: { zh: "打听（花 {c} 开心）", en: "Gossip (spend {c} Happy)" },
+  b_peek: { zh: "打听（花 {c} 点好感）", en: "Gossip (spend {c} Happy)" },
   b_peekFree: { zh: "免费打听（致辞）", en: "Free gossip (Speeches)" },
   b_swap_more: { zh: "对调（这个环节还要再换 1 次）", en: "Swap (one more swap this stage)" },
   swapCount: { zh: "本环节第 {i} / {n} 次换座", en: "Swap {i} of {n} this stage" },
@@ -84,13 +84,13 @@ const T = {
   l_redraw: { zh: "重抽：{g} 自己就有这个怪癖，不能拿{s}，换一张。", en: "Redraw: {g} has this quirk themselves and can't hold {s}. Drawing a replacement." },
   l_redrawN: { zh: "重抽：{g} 是中立者，国籍牌 {s} 对 {g} 无效，换一张。", en: "Redraw: {g} is Neutral, so country card {s} has no target. Drawing a replacement." },
   l_noCards: { zh: "未使用的牌已抽完，{g} 的秘密没有效果。", en: "No unused cards left — {g}'s secret has no effect." },
-  l_peek: { zh: "你打听到了 {g} 的秘密（花 1 开心）。", en: "You gossiped about {g}'s secret (spent 1 Happy)." },
+  l_peek: { zh: "你打听到了 {g} 的秘密（花 1 点好感）。", en: "You gossiped about {g}'s secret (spent 1 Happy)." },
   l_peekFree: { zh: "致辞时你悄悄打听到了 {g} 的秘密（免费）。", en: "During the speeches you quietly learned {g}'s secret (free)." },
   l_swapFree: { zh: "换座：{a} 和 {b} 对调（入席时不加不高兴）。", en: "Swap: {a} and {b} trade seats (no Unhappy during Seating)." },
-  l_toast: { zh: "🥂 你为 {g} 敬了一杯（花 1 开心），{g} 消了 1 个不高兴。", en: "🥂 You toast {g} (1 Happy): −1 Unhappy." },
+  l_toast: { zh: "🥂 你为 {g} 敬了一杯（花 1 点好感），{g} 消了 1 个不高兴。", en: "🥂 You toast {g} (1 Happy): −1 Unhappy." },
   l_farewell: { zh: "临别真心话：剩下 {n} 位宾客的秘密全部公开！", en: "Parting words: the last {n} secrets all come out!" },
-  l_likeMet: { zh: "♥ {g} 的喜欢第一次被满足 → 你得到 1 个开心。", en: "♥ {g}'s like is met for the first time → you gain 1 Happy." },
-  l_likeKept: { zh: "♥ {g} 的喜欢仍然被满足（只有第一次给开心，这次不加不高兴）。", en: "♥ {g}'s like is still met (Happy is only given the first time; no Unhappy)." },
+  l_likeMet: { zh: "♥ {g} 的喜欢第一次被满足 → 你得到 1 点好感。", en: "♥ {g}'s like is met for the first time → you gain 1 Happy." },
+  l_likeKept: { zh: "♥ {g} 的喜欢仍然被满足（只有第一次给好感，这次不加不高兴）。", en: "♥ {g}'s like is still met (Happy is only given the first time; no Unhappy)." },
   l_likeUnmet: { zh: "♥ {g} 的喜欢没有被满足 → {g} 加 1 个不高兴。", en: "♥ {g}'s like is not met → +1 Unhappy." },
   l_unhappy: { zh: "●● {g} 积攒了 {n} 个不高兴 → 引发 1 次风波！", en: "●● {g} has {n} Unhappy → 1 Scandal!" },
   l_dislike: { zh: "✕ {g} 挨着讨厌的 {w} → 引发 1 次风波！", en: "✕ {g} sits next to disliked {w} → 1 Scandal!" },
@@ -105,7 +105,7 @@ const T = {
   win: { zh: "宾客们心满意足地离席，两国正式结成同盟。公主悄悄冲你眨了眨眼。", en: "The guests leave content, and the two kingdoms become allies. The princess gives you a grateful wink." },
   loseT: { zh: "外交事件爆发……", en: "A diplomatic incident…" },
   lose: { zh: "风波接连爆发，演变成外交事件。联姻破裂，两国剑拔弩张。", en: "Scandal after scandal turned into a diplomatic incident. The alliance collapses." },
-  endStats: { zh: "场地：{v} · 风波：{s} / {lim} · 开心：{h} · 进行到环节 {r}", en: "Venue: {v} · Scandals: {s} / {lim} · Happy: {h} · Reached stage {r}" },
+  endStats: { zh: "场地：{v} · 风波：{s} / {lim} · 好感：{h} · 进行到环节 {r}", en: "Venue: {v} · Scandals: {s} / {lim} · Happy: {h} · Reached stage {r}" },
 };
 function t(key, vars = {}) {
   const e = T[key];
@@ -245,9 +245,9 @@ function tutPages() {
     { h: "谁算邻座？", b: `<div class="ex">${grid("宾客")}</div>
       <p>只有<b>上下左右</b>算邻座，斜角不算。</p><p>棋盘上的<b>物件</b>（酒台、主桌、乐师台、两国国旗）也算邻座。</p>
       <p class="muted">玩的时候把鼠标移到宾客上，邻座会自动高亮。</p>` },
-    { h: "♥ 喜欢", b: `<div class="ex"><div class="ex-row">${exCell("obj", "乐师台")}${exCell("me", gn("06"), ["like", "♥ 喜欢：乐师台"])}</div><div class="ex-out good">挨着 → 你 +1 开心 ☺</div></div>
+    { h: "♥ 喜欢", b: `<div class="ex"><div class="ex-row">${exCell("obj", "乐师台")}${exCell("me", gn("06"), ["like", "♥ 喜欢：乐师台"])}</div><div class="ex-out good">挨着 → 你 +1 好感 ☺</div></div>
       <div class="ex"><div class="ex-row">${exCell("me", gn("06"), ["like", "♥ 喜欢：乐师台"])}${exCell("", gn("09"))}</div><div class="ex-out warn">没挨着 → 这位宾客 +1 不高兴 ●</div></div>
-      <p>开心只在<b>第一次</b>满足时给。不高兴攒满 <b>${U} 个 = 1 次风波 ⚡</b>，然后清零。</p>` },
+      <p>好感只在<b>第一次</b>满足时给。不高兴攒满 <b>${U} 个 = 1 次风波 ⚡</b>，然后清零。</p>` },
     { h: "✕ 讨厌", b: `<div class="ex"><div class="ex-row">${exCell("me", gn("05"), ["dislike", "✕ 讨厌：大嗓门的人"])}${exCell("", gn("01") + `<br><small>大嗓门</small>`)}</div><div class="ex-out bad">挨着 → ⚡ 风波！</div></div>
       <p>讨厌比喜欢危险：挨着就直接 <b>1 次风波</b>，而且<b>每次结算都会再来</b>，直到你把两位拆开。</p>
       <p>👉 一张 ✕ 翻出来，先看它旁边坐的是谁。</p>` },
@@ -255,7 +255,7 @@ function tutPages() {
         <li><span><b>翻牌</b>：点一位宾客，翻开这位宾客的秘密。</span></li>
         <li><span><b>结算</b>：自动进行。谁加了不高兴、为什么有风波，屏幕上方会弹出来。</span></li>
         <li><span><b>换座</b>：点两位宾客对调座位。<b>两位都 +1 不高兴 ●</b>，所以换座要想清楚。</span></li></ol>
-      <p>☺ 开心可以花掉：<b>打听</b>（偷看一张还没翻开的秘密），或在祝酒环节<b>敬酒</b>（消掉 1 个 ●）。</p>
+      <p>☺ 好感可以花掉：<b>打听</b>（偷看一张还没翻开的秘密），或在祝酒环节<b>敬酒</b>（消掉 1 个 ●）。</p>
       <p>每个环节翻几张、换几次不一样，开始时会告诉你。</p>
       <p class="big">不用背规则：右边黄框会一直告诉你现在该点什么。</p>` },
   ] : [
@@ -310,7 +310,7 @@ function coachText() {
       if (st.swapPick.length === 0) return zh ? `点第一位要对调的宾客${swapCosts() ? "（两位都会 +1 不高兴）" : "（入席时免费）"}` : `Click the first guest to swap${swapCosts() ? " (both guests get +1 Unhappy)" : " (free during Seating)"}`;
       if (st.swapPick.length === 1) return zh ? `再点要和 ${gName(st.swapPick[0])} 对调的宾客` : `Now click who ${gName(st.swapPick[0])} trades seats with`;
       return zh ? "点下面的红色按钮确认对调（点别人可以改选）" : "Click the red button to confirm (click others to change)";
-    case "toast": return zh ? "想消不高兴：点身上有 ● 的宾客（花 1 开心）；不想就点「进入下一环节」" : "To remove Unhappy, click a guest with ● (1 Happy); otherwise click “next stage”";
+    case "toast": return zh ? "想消不高兴：点身上有 ● 的宾客（花 1 点好感）；不想就点「进入下一环节」" : "To remove Unhappy, click a guest with ● (1 Happy); otherwise click “next stage”";
     case "final": return zh ? "最终结算中…" : "Final check…";
     case "end": return zh ? "点「再办一场婚礼」再来一局" : "Click “Plan another wedding” to play again";
   }
@@ -409,7 +409,6 @@ function openStageIntro(r) {
     <div class="si-num">${Z() ? `第 ${r} 环节` : `Stage ${r}`} / ${CONFIG.rounds}</div>
     <h2>${L(s)} <span class="si-tag">${L(s.tag)}</span></h2>
     <p class="si-rule">✦ ${L(s.rule)}</p>
-    <p class="si-diff">${L(s.diff)}</p>
     <div class="si-h">${Z() ? "这个环节的操作顺序" : "What you do this stage"}</div>
     ${stepsHTML(r, [])}
     <button class="primary" onclick="closeModal()">${Z() ? "知道了，开始" : "Got it"}</button></div>`);
@@ -852,7 +851,7 @@ function renderPhase() {
   const c = coachText();
   // compact status: stays visible in the sticky side panel when the header has scrolled away
   const stg = st.round >= 1 && st.round <= CONFIG.rounds ? `${Z() ? "环节" : "Stage"} ${st.round}/${CONFIG.rounds}` : (st.phase === "setup" ? (Z() ? "准备" : "Setup") : "");
-  $("#miniStatus").innerHTML = `${stg ? `<span>${stg}</span>` : ""}<span class="ms-scandal ${st.scandals ? "hot" : ""}">💥 ${Z() ? "风波" : "Scandals"} ${st.scandals}/${CONFIG.scandalLimit}</span><span class="ms-happy">☺ ${Z() ? "开心" : "Happy"} ${st.happy}</span>`;
+  $("#miniStatus").innerHTML = `${stg ? `<span>${stg}</span>` : ""}<span class="ms-scandal ${st.scandals ? "hot" : ""}">💥 ${Z() ? "风波" : "Scandals"} ${st.scandals}/${CONFIG.scandalLimit}</span><span class="ms-happy">☺ ${Z() ? "好感" : "Happy"} ${st.happy}</span>`;
   $("#phaseTitle").textContent = title;
   $("#phaseText").innerHTML = (c ? `<div class="coach">${c}</div>` : "") + text;
   $("#actions").innerHTML = acts;
@@ -908,7 +907,7 @@ function renderDetail() {
   if (gs.revealed && gs.secret != null && cellOf(id) >= 0) {
     const m = matches(id, gs.secret), like = S[gs.secret].type === "like";
     status = `<div class="status ${m.length ? (like ? "good" : "bad") : like ? "warn" : "ok"}">${
-      like ? (m.length ? (LANG === "zh" ? (gs.paid ? "♥ 当前已满足（开心已领过）" : "♥ 当前已满足（结算时 +1 开心）") : (gs.paid ? "♥ Currently met (Happy already given)" : "♥ Currently met (+1 Happy at resolve)")) : (LANG === "zh" ? "♥ 当前未满足（结算时 +1 不高兴）" : "♥ Not met (+1 Unhappy at resolve)"))
+      like ? (m.length ? (LANG === "zh" ? (gs.paid ? "♥ 当前已满足（好感已领过）" : "♥ 当前已满足（结算时 +1 好感）") : (gs.paid ? "♥ Currently met (Happy already given)" : "♥ Currently met (+1 Happy at resolve)")) : (LANG === "zh" ? "♥ 当前未满足（结算时 +1 不高兴）" : "♥ Not met (+1 Unhappy at resolve)"))
            : (m.length ? (LANG === "zh" ? "✕ 冲突中！结算时引发风波" : "✕ In conflict! Scandal at resolve") : (LANG === "zh" ? "✕ 暂无冲突" : "✕ No conflict"))
     }</div>`;
   } else if (gs.peeked && gs.secret != null && cellOf(id) >= 0) {
@@ -967,12 +966,12 @@ function rulesFullHTML() {
   <h3>婚礼进程</h3><p>每个环节翻几张、换几次座不一样，跟着婚礼的节奏走：</p>${stageTableHTML()}
   <p>送客之后：剩下还没公开的秘密<b>全部翻开</b>，再做最终结算。整场共 11 张秘密，按上表到送客时已公开 ${Math.min(totalRev, GUESTS.length)} 张。</p>
   <h3>每个环节里的动作</h3><ol>
-    <li><b>打听（可选）</b>：花 ${PC} 个开心，偷看一张未公开的秘密。只有你知道，不生效。同一位宾客只能打听一次。致辞环节第 1 次免费。</li>
+    <li><b>打听（可选）</b>：花 ${PC} 点好感，偷看一张未公开的秘密。只有你知道，不生效。同一位宾客只能打听一次。致辞环节第 1 次免费。</li>
     <li><b>翻牌（必须）</b>：选秘密未公开的宾客翻开，张数见上表。</li>
-    <li><b>结算</b>（按顺序）：<br>① <b>喜欢</b>：已公开的 ♥，邻座有它喜欢的 → <b>第一次满足时</b>你得 1 开心（之后不再给，也不扣）；邻座没有 → 这位宾客 +1 不高兴。<br>② <b>不高兴</b>：攒到 ${U} 个 → 1 次风波，然后清空。<br>③ <b>讨厌</b>：已公开的 ✕ 挨着讨厌的对象 → 1 次风波（每人每次最多 1 次）。不拆开，每次结算都会再来。</li>
+    <li><b>结算</b>（按顺序）：<br>① <b>喜欢</b>：已公开的 ♥，邻座有它喜欢的 → <b>第一次满足时</b>你得 1 点好感（之后不再给，也不扣）；邻座没有 → 这位宾客 +1 不高兴。<br>② <b>不高兴</b>：攒到 ${U} 个 → 1 次风波，然后清空。<br>③ <b>讨厌</b>：已公开的 ✕ 挨着讨厌的对象 → 1 次风波（每人每次最多 1 次）。不拆开，每次结算都会再来。</li>
     <li><b>换座（必须，次数见上表）</b>：点两位宾客对调座位。<b>两位都 +1 不高兴</b>（入席时免费）。新座位到下一次结算才检查（入席除外，入席是先换后算）。</li>
-    <li><b>敬酒（只在祝酒环节，可选）</b>：换座后，每花 1 开心，让一位宾客去掉 1 个不高兴。</li></ol>
-  <h3>开心和不高兴</h3><ul><li><b>开心</b>来源：♥ 第一次被满足。用途：打听、敬酒。</li><li><b>不高兴</b>来源：♥ 没被满足、换座（两位都算）。到 ${U} 个就引发风波。宾客卡上的 ● 是当前数量。</li><li>每次有人加不高兴或出现风波，屏幕上方都会弹出原因；右侧“这个环节发生了什么”可以回看。</li></ul>
+    <li><b>敬酒（只在祝酒环节，可选）</b>：换座后，每花 1 点好感，让一位宾客去掉 1 个不高兴。</li></ol>
+  <h3>好感和不高兴</h3><ul><li><b>好感</b>来源：♥ 第一次被满足。用途：打听、敬酒。</li><li><b>不高兴</b>来源：♥ 没被满足、换座（两位都算）。到 ${U} 个就引发风波。宾客卡上的 ● 是当前数量。</li><li>每次有人加不高兴或出现风波，屏幕上方都会弹出原因；右侧“这个环节发生了什么”可以回看。</li></ul>
   <h3>注意</h3><ul><li><b>自动重抽</b>：宾客不会喜欢或讨厌和自己一样怪癖的人。怪癖牌说的正是持卡人自己的怪癖（例如 09 号登记官随身带秤，拿到“讨厌：随身带秤的人”），或 10 号拿到国籍牌，会自动换一张。打听时就已经换好，所以打听到的就是将来翻开的那张。</li><li>未公开的秘密不参与结算，也不追溯。</li><li>鼠标移到宾客上：高亮邻座；已公开的牌会显示现在满足/冲突；打听过的牌会显示“若公开”会怎样。</li></ul></div>`;
   return `<div class="rules"><h2>Rules</h2>
   <p><i>The Princess of the Cat Kingdom shall wed the Prince of the Dog Kingdom. As her dearest friend, you are in charge of all seating. Every guest has public quirks — and hides one fondness (♥) or aversion (✕).</i></p>
@@ -997,10 +996,10 @@ function rulesHTML() {
   const cheat = zh ? [
     `🎯 <b>目标</b>：走完 5 个环节，风波少于 ${SL} 次就赢。`,
     `🪑 <b>邻座</b>只看上下左右（物件也算），斜角不算。`,
-    `♥ <b>喜欢</b>：挨着 → 第一次满足时你 +1 开心；没挨着 → 宾客 +1 不高兴 ●。攒满 ${U} 个 ● = 1 次风波。`,
+    `♥ <b>喜欢</b>：挨着 → 第一次满足时你 +1 好感；没挨着 → 宾客 +1 不高兴 ●。攒满 ${U} 个 ● = 1 次风波。`,
     `✕ <b>讨厌</b>：挨着 → 1 次风波，每次结算都会再来，直到拆开。`,
     `🔁 <b>每个环节</b>：翻牌 → 结算（自动）→ 换座（两位都 +1 ●）。翻几张、换几次每个环节不同，开始时会告诉你。`,
-    `☺ <b>开心</b>用来打听（偷看秘密）和敬酒（消 ●）。`,
+    `☺ <b>好感</b>用来打听（偷看秘密）和敬酒（消 ●）。`,
   ] : [
     `🎯 <b>Goal</b>: finish 5 stages with fewer than ${SL} Scandals.`,
     `🪑 <b>Neighbors</b> are up/down/left/right only (objects count), no diagonals.`,

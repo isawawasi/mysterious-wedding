@@ -420,3 +420,6 @@ button.mini.on { background: var(--ink); color: #fbefd6; border-color: var(--gol
   .phase-panel { position: sticky; bottom: 0; z-index: 20; max-height: 42vh; overflow-y: auto; box-shadow: 0 -6px 18px rgba(60, 35, 10, .25); }
   .tracks { gap: 12px 18px; }
 }
+
+/* seat number badge sits exactly on the circle printed on the board art */
+.board.has-art .seat-num { top: 8cqh; left: 8.4cqw; transform: translate(-50%, -50%); min-width: 0; width: 15cqw; height: 15cqw; font-size: 9cqw; font-weight: bold; line-height: 1; border-width: 1px; box-shadow: none; }

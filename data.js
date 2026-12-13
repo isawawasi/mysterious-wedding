@@ -65,8 +65,8 @@ const STAGES = [
     steps: ["peekFree", "reveal", "resolve", "noSwap"] },
   { zh: "祝酒", en: "Toasts", key: "toasts", reveals: 2, swaps: 2,
     tag: { zh: "翻2 · 换2 · 敬酒", en: "Reveal 2 · Swap 2 · Toast" },
-    rule: { zh: "大家起身碰杯、走来走去：翻开 2 张秘密，可以换 2 次座（每次对调的两位都 +1 不高兴）。换完后可以敬酒：每花 1 开心，让一位宾客去掉 1 个不高兴。", en: "Everyone gets up to clink glasses: reveal 2 secrets and swap twice (both swapped guests +1 Unhappy). Then toast: each 1 Happy removes 1 Unhappy from a guest." },
-    diff: { zh: "和平时不同：要换 2 次座，换完还有一步“敬酒”，可以用开心给宾客消不高兴。", en: "Different from usual: two swaps, then a Toast step where Happy removes Unhappy." },
+    rule: { zh: "大家起身碰杯、走来走去：翻开 2 张秘密，可以换 2 次座（每次对调的两位都 +1 不高兴）。换完后可以敬酒：每花 1 点好感，让一位宾客去掉 1 个不高兴。", en: "Everyone gets up to clink glasses: reveal 2 secrets and swap twice (both swapped guests +1 Unhappy). Then toast: each 1 Happy removes 1 Unhappy from a guest." },
+    diff: { zh: "和平时不同：要换 2 次座，换完还有一步“敬酒”，可以用好感给宾客消不高兴。", en: "Different from usual: two swaps, then a Toast step where Happy removes Unhappy." },
     steps: ["peek", "reveal2", "resolve", "swap2", "toast"] },
   { zh: "开席", en: "Banquet", key: "banquet", reveals: 2, swaps: 1,
     tag: { zh: "翻2 · 只换1", en: "Reveal 2 · Swap 1" },
@@ -80,7 +80,7 @@ const STAGES = [
     steps: ["peek", "reveal", "resolve", "swap2", "farewell"] },
 ];
 const STEP_NAMES = {
-  peek:      { zh: "打听（可选，花 1 开心）", en: "Gossip (optional, 1 Happy)" },
+  peek:      { zh: "打听（可选，花 1 点好感）", en: "Gossip (optional, 1 Happy)" },
   peekFree:  { zh: "打听（可选，第 1 次免费）", en: "Gossip (optional, first one free)" },
   reveal:    { zh: "翻开 1 张秘密", en: "Reveal 1 secret" },
   reveal2:   { zh: "翻开 2 张秘密", en: "Reveal 2 secrets" },
@@ -89,7 +89,7 @@ const STEP_NAMES = {
   swapFree2: { zh: "换座 2 次（必须，不加不高兴）", en: "Swap twice (required, no Unhappy)" },
   resolve:   { zh: "结算：喜欢 → 不高兴 → 讨厌", en: "Resolve: Likes → Unhappy → Dislikes" },
   noSwap:    { zh: "不换座，直接进入下一环节", en: "No swap — on to the next stage" },
-  toast:     { zh: "敬酒（可选，1 开心 = −1 不高兴）", en: "Toast (optional, 1 Happy = −1 Unhappy)" },
+  toast:     { zh: "敬酒（可选，1 点好感 = −1 不高兴）", en: "Toast (optional, 1 Happy = −1 Unhappy)" },
   farewell:  { zh: "剩下的秘密全部翻开 → 最终结算", en: "All remaining secrets revealed → final check" },
 };
 
