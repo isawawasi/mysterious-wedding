@@ -5,8 +5,8 @@
 // =============================================================
 
 const KINGDOMS = {
-  A: { zh: "猫国（A 国）", en: "Cat Kingdom · A", short: "A" },
-  B: { zh: "狗国（B 国）", en: "Dog Kingdom · B", short: "B" },
+  A: { zh: "猫国", en: "Cat Kingdom", short: "Cat" },
+  B: { zh: "狗国", en: "Dog Kingdom", short: "Dog" },
   N: { zh: "中立", en: "Neutral", short: "N" },
 };
 
@@ -30,8 +30,8 @@ const OBJECTS = {
   bar:   { zh: "酒台", en: "Bar" },
   head:  { zh: "主桌", en: "Head Table" },
   music: { zh: "乐师台", en: "Music Stand" },
-  flagA: { zh: "A 国国旗", en: "Cat Kingdom Flag" },
-  flagB: { zh: "B 国国旗", en: "Dog Kingdom Flag" },
+  flagA: { zh: "猫国国旗", en: "Cat Kingdom Flag" },
+  flagB: { zh: "狗国国旗", en: "Dog Kingdom Flag" },
 };
 
 // 4×4 venues (row-major). obj = object cell, seat = seat number. One is drawn by lot.
@@ -55,7 +55,7 @@ const VENUES = [
 const STAGES = [
   { zh: "入席", en: "Seating", key: "seating", reveals: 2, swaps: 2,
     tag: { zh: "翻2 · 换2 · 免费", en: "Reveal 2 · Swap 2 free" },
-    rule: { zh: "宾客刚到，互相介绍：翻开 2 张秘密。大家还在找座位：先换 2 次座再结算，这两次都不加不高兴。", en: "Guests are arriving and introducing themselves: reveal 2 secrets. Everyone is still finding seats: swap twice before the resolve, and neither swap gives Unhappy." },
+    rule: { zh: "宾客刚到，互相介绍：翻开 2 张秘密。大家还在找座位：先换 2 次座再结算，这两次都不加不高兴。", en: "Guests are arriving and introducing themselves: reveal 2 secrets. Everyone is still finding seats: swap twice before the resolve, and neither swap gives Unhappiness." },
     diff: { zh: "和平时不同：换座挪到结算前面，换 2 次，而且免费。刚翻出的 ✕ 可以马上躲开。", en: "Different from usual: the swaps come before the resolve — two of them, and free. You can dodge a freshly revealed ✕." },
     steps: ["peek", "reveal2", "swapFree2", "resolve"] },
   { zh: "致辞", en: "Speeches", key: "speeches", reveals: 1, swaps: 0,
@@ -65,8 +65,8 @@ const STAGES = [
     steps: ["peekFree", "reveal", "resolve", "noSwap"] },
   { zh: "祝酒", en: "Toasts", key: "toasts", reveals: 2, swaps: 2,
     tag: { zh: "翻2 · 换2 · 敬酒", en: "Reveal 2 · Swap 2 · Toast" },
-    rule: { zh: "大家起身碰杯、走来走去：翻开 2 张秘密，可以换 2 次座（每次对调的两位都 +1 不高兴）。换完后可以敬酒：每花 1 点好感，让一位宾客去掉 1 个不高兴。", en: "Everyone gets up to clink glasses: reveal 2 secrets and swap twice (both swapped guests +1 Unhappy). Then toast: each 1 Happy removes 1 Unhappy from a guest." },
-    diff: { zh: "和平时不同：要换 2 次座，换完还有一步“敬酒”，可以用好感给宾客消不高兴。", en: "Different from usual: two swaps, then a Toast step where Happy removes Unhappy." },
+    rule: { zh: "大家起身碰杯、走来走去：翻开 2 张秘密，可以换 2 次座（每次对调的两位都 +1 不高兴）。换完后可以敬酒：每花 1 点好感，让一位宾客去掉 1 个不高兴。", en: "Everyone gets up to clink glasses: reveal 2 secrets and swap twice (both swapped guests +1 Unhappiness). Then toast: each 1 Happiness removes 1 Unhappiness from a guest." },
+    diff: { zh: "和平时不同：要换 2 次座，换完还有一步“敬酒”，可以用好感给宾客消不高兴。", en: "Different from usual: two swaps, then a Toast step where Happiness removes Unhappiness." },
     steps: ["peek", "reveal2", "resolve", "swap2", "toast"] },
   { zh: "开席", en: "Banquet", key: "banquet", reveals: 2, swaps: 1,
     tag: { zh: "翻2 · 只换1", en: "Reveal 2 · Swap 1" },
@@ -80,16 +80,16 @@ const STAGES = [
     steps: ["peek", "reveal", "resolve", "swap2", "farewell"] },
 ];
 const STEP_NAMES = {
-  peek:      { zh: "打听（可选，花 1 点好感）", en: "Gossip (optional, 1 Happy)" },
+  peek:      { zh: "打听（可选，花 1 点好感）", en: "Gossip (optional, 1 Happiness)" },
   peekFree:  { zh: "打听（可选，第 1 次免费）", en: "Gossip (optional, first one free)" },
   reveal:    { zh: "翻开 1 张秘密", en: "Reveal 1 secret" },
   reveal2:   { zh: "翻开 2 张秘密", en: "Reveal 2 secrets" },
-  swap:      { zh: "换座 1 次（必须，对调的两位都 +1 不高兴）", en: "Swap once (required, both guests +1 Unhappy)" },
-  swap2:     { zh: "换座 2 次（必须，每次对调的两位都 +1 不高兴）", en: "Swap twice (required, both guests +1 Unhappy each time)" },
-  swapFree2: { zh: "换座 2 次（必须，不加不高兴）", en: "Swap twice (required, no Unhappy)" },
-  resolve:   { zh: "结算：喜欢 → 不高兴 → 讨厌", en: "Resolve: Likes → Unhappy → Dislikes" },
+  swap:      { zh: "换座 1 次（必须，对调的两位都 +1 不高兴）", en: "Swap once (required, both guests +1 Unhappiness)" },
+  swap2:     { zh: "换座 2 次（必须，每次对调的两位都 +1 不高兴）", en: "Swap twice (required, both guests +1 Unhappiness each time)" },
+  swapFree2: { zh: "换座 2 次（必须，不加不高兴）", en: "Swap twice (required, no Unhappiness)" },
+  resolve:   { zh: "结算：喜欢 → 不高兴 → 讨厌", en: "Resolve: Likes → Unhappiness → Dislikes" },
   noSwap:    { zh: "不换座，直接进入下一环节", en: "No swap — on to the next stage" },
-  toast:     { zh: "敬酒（可选，1 点好感 = −1 不高兴）", en: "Toast (optional, 1 Happy = −1 Unhappy)" },
+  toast:     { zh: "敬酒（可选，1 点好感 = −1 不高兴）", en: "Toast (optional, 1 Happiness = −1 Unhappiness)" },
   farewell:  { zh: "剩下的秘密全部翻开 → 最终结算", en: "All remaining secrets revealed → final check" },
 };
 
@@ -110,8 +110,8 @@ const GUESTS = [
 // 39 secret cards (19 ♥ / 20 ✕). img = finished card front (text only).
 const SECRETS = [
   {"n": 1, "type": "like", "target": {"kind": "obj", "id": "music"}, "rule": {"en": "LIKES: Music Stand", "zh": "喜欢：乐师台"}, "flavor": {"zh": "想坐近一点，好第一个点歌。", "en": "Wants to sit close so they can request the first song."}, "img": "images/cards/secret-like-music-stand"},
-  {"n": 2, "type": "like", "target": {"kind": "obj", "id": "flagA"}, "rule": {"en": "LIKES: Cat Kingdom Flag", "zh": "喜欢：A 国国旗"}, "flavor": {"zh": "猫国国旗正好能挡住自己偷吃的样子。", "en": "The Cat Kingdom flag is perfect cover for sneaking snacks."}, "img": "images/cards/secret-like-cat-kingdom-flag"},
-  {"n": 3, "type": "like", "target": {"kind": "obj", "id": "flagB"}, "rule": {"en": "LIKES: Dog Kingdom Flag", "zh": "喜欢：B 国国旗"}, "flavor": {"zh": "想让大家看到自己和狗国关系很好。", "en": "Wants everyone to see how close they are to the Dog Kingdom."}, "img": "images/cards/secret-like-dog-kingdom-flag"},
+  {"n": 2, "type": "like", "target": {"kind": "obj", "id": "flagA"}, "rule": {"en": "LIKES: Cat Kingdom Flag", "zh": "喜欢：猫国国旗"}, "flavor": {"zh": "猫国国旗正好能挡住自己偷吃的样子。", "en": "The Cat Kingdom flag is perfect cover for sneaking snacks."}, "img": "images/cards/secret-like-cat-kingdom-flag"},
+  {"n": 3, "type": "like", "target": {"kind": "obj", "id": "flagB"}, "rule": {"en": "LIKES: Dog Kingdom Flag", "zh": "喜欢：狗国国旗"}, "flavor": {"zh": "想让大家看到自己和狗国关系很好。", "en": "Wants everyone to see how close they are to the Dog Kingdom."}, "img": "images/cards/secret-like-dog-kingdom-flag"},
   {"n": 4, "type": "like", "target": {"kind": "quirk", "id": "loud"}, "rule": {"en": "LIKES: Loud voice", "zh": "喜欢：大嗓门的人"}, "flavor": {"zh": "耳朵不太好，只听得见大嗓门。", "en": "A bit hard of hearing — only loud voices get through."}, "img": "images/cards/secret-like-loud-voice"},
   {"n": 5, "type": "like", "target": {"kind": "quirk", "id": "whisper"}, "rule": {"en": "LIKES: Only whispers", "zh": "喜欢：只说悄悄话的人"}, "flavor": {"zh": "最爱听八卦，凑近一点就能听到。", "en": "Loves gossip — sit close and you hear everything."}, "img": "images/cards/secret-like-only-whispers"},
   {"n": 6, "type": "like", "target": {"kind": "quirk", "id": "napkins"}, "rule": {"en": "LIKES: Collects napkins", "zh": "喜欢：收集餐巾的人"}, "flavor": {"zh": "想找人交换一张限量版宴会餐巾。", "en": "Hoping to trade for a limited-edition banquet napkin."}, "img": "images/cards/secret-like-collects-napkins"},
@@ -120,8 +120,8 @@ const SECRETS = [
   {"n": 9, "type": "like", "target": {"kind": "quirk", "id": "armor"}, "rule": {"en": "LIKES: Clanking armor", "zh": "喜欢：盔甲响个不停的人"}, "flavor": {"zh": "盔甲的声音正好能盖住自己打嗝。", "en": "The clanking covers up their hiccups nicely."}, "img": "images/cards/secret-like-clanking-armor"},
   {"n": 10, "type": "like", "target": {"kind": "quirk", "id": "scale"}, "rule": {"en": "LIKES: Carries a scale", "zh": "喜欢：随身带秤的人"}, "flavor": {"zh": "想称一称别人的贺礼，比自己的轻多少。", "en": "Wants to weigh everyone else's gifts against their own."}, "img": "images/cards/secret-like-carries-a-scale"},
   {"n": 11, "type": "dislike", "target": {"kind": "obj", "id": "music"}, "rule": {"en": "DISLIKES: Music Stand", "zh": "讨厌：乐师台"}, "flavor": {"zh": "坐得太近，一定会被拉去跳舞。", "en": "Sitting too close means getting dragged into a dance."}, "img": "images/cards/secret-dislike-music-stand"},
-  {"n": 12, "type": "dislike", "target": {"kind": "obj", "id": "flagA"}, "rule": {"en": "DISLIKES: Cat Kingdom Flag", "zh": "讨厌：A 国国旗"}, "flavor": {"zh": "上次被猫国的旗杆砸到过头。", "en": "Was once hit on the head by a Cat Kingdom flagpole."}, "img": "images/cards/secret-dislike-cat-kingdom-flag"},
-  {"n": 13, "type": "dislike", "target": {"kind": "obj", "id": "flagB"}, "rule": {"en": "DISLIKES: Dog Kingdom Flag", "zh": "讨厌：B 国国旗"}, "flavor": {"zh": "一刮风，狗国国旗就打到自己的脸。", "en": "Every breeze makes the Dog Kingdom flag slap their face."}, "img": "images/cards/secret-dislike-dog-kingdom-flag"},
+  {"n": 12, "type": "dislike", "target": {"kind": "obj", "id": "flagA"}, "rule": {"en": "DISLIKES: Cat Kingdom Flag", "zh": "讨厌：猫国国旗"}, "flavor": {"zh": "上次被猫国的旗杆砸到过头。", "en": "Was once hit on the head by a Cat Kingdom flagpole."}, "img": "images/cards/secret-dislike-cat-kingdom-flag"},
+  {"n": 13, "type": "dislike", "target": {"kind": "obj", "id": "flagB"}, "rule": {"en": "DISLIKES: Dog Kingdom Flag", "zh": "讨厌：狗国国旗"}, "flavor": {"zh": "一刮风，狗国国旗就打到自己的脸。", "en": "Every breeze makes the Dog Kingdom flag slap their face."}, "img": "images/cards/secret-dislike-dog-kingdom-flag"},
   {"n": 14, "type": "dislike", "target": {"kind": "quirk", "id": "loud"}, "rule": {"en": "DISLIKES: Loud voice", "zh": "讨厌：大嗓门的人"}, "flavor": {"zh": "自己的秘密，上次就是被大嗓门喊出去的。", "en": "Their last secret was shouted across the room by a loud talker."}, "img": "images/cards/secret-dislike-loud-voice"},
   {"n": 15, "type": "dislike", "target": {"kind": "quirk", "id": "whisper"}, "rule": {"en": "DISLIKES: Only whispers", "zh": "讨厌：只说悄悄话的人"}, "flavor": {"zh": "上次凑过去听，结果被喷了一脸口水。", "en": "Leaned in to listen once and got a face full of spit."}, "img": "images/cards/secret-dislike-only-whispers"},
   {"n": 16, "type": "dislike", "target": {"kind": "quirk", "id": "napkins"}, "rule": {"en": "DISLIKES: Collects napkins", "zh": "讨厌：收集餐巾的人"}, "flavor": {"zh": "自己珍藏的绣花餐巾，就是在宴会上不见的。", "en": "Their treasured embroidered napkin vanished at a banquet."}, "img": "images/cards/secret-dislike-collects-napkins"},
@@ -168,7 +168,7 @@ const CONFIG = {
   stageRules: true, // false = every stage plays the same (old rules)
   resolveDelay: 1100, // ms between resolve steps (animation speed; the Speed button changes it)
   revealHold: 3200,
-  noticeHold: 5000,  // ms a pop-up notice (Unhappy / Scandal + reason) stays on screen  // ms the revealed secret card stays on screen (click to skip)
+  noticeHold: 5000,  // ms a pop-up notice (Unhappiness / Scandal + reason) stays on screen  // ms the revealed secret card stays on screen (click to skip)
 };
 
 // Image slots (no extension; .png/.jpg/.jpeg/.webp/.svg all work). Missing → text placeholder.
